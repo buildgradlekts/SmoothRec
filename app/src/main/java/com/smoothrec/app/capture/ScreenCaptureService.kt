@@ -13,6 +13,8 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import android.os.Environment
+import android.os.StatFs
 import android.os.SystemClock
 import android.util.Log
 import com.smoothrec.app.R
@@ -40,6 +42,9 @@ class ScreenCaptureService : Service() {
         const val EXTRA_RESULT_DATA = "com.smoothrec.app.extra.RESULT_DATA"
         const val EXTRA_SESSION_ID = "com.smoothrec.app.extra.SESSION_ID"
         const val EXTRA_BUBBLE_OPACITY = "com.smoothrec.app.extra.BUBBLE_OPACITY"
+        private const val SAFETY_CHECK_INTERVAL_MS = 30_000L
+        private const val LOW_STORAGE_WARNING_BYTES = 1024L * 1024L * 1024L
+        private const val LOW_STORAGE_STOP_BYTES = 250L * 1024L * 1024L
         private const val TAG = "ScreenCaptureService"
     }
 
@@ -62,6 +67,11 @@ class ScreenCaptureService : Service() {
     private var fpsOverlay: FpsOverlayController? = null
     private var thermalMonitor: ThermalMonitor? = null
     @Volatile private var thermalTracking = false
+    private var safetyAlertsEnabled = true
+    private var stopOnLowStorage = false
+    private var safetyWarningRes: Int? = null
+    private var stopReasonRes: Int? = null
+    private var lastSafetyCheckElapsed = 0L
 
     /** Lee los FPS efectivos del encoder y refresca el indicador cada 500 ms. */
     private val fpsTick = object : Runnable {
@@ -128,8 +138,13 @@ class ScreenCaptureService : Service() {
                 publishTelemetry(currentSession, activeMs)
             }
 
+            if (checkRecordingSafety()) return
+
             try {
-                val text = if (isPaused) {
+                val warning = safetyWarningRes
+                val text = if (warning != null) {
+                    localizedString(warning)
+                } else if (isPaused) {
                     localizedString(
                         R.string.notification_paused_time,
                         FloatingBarController.formatTime(activeMs),
@@ -262,6 +277,11 @@ class ScreenCaptureService : Service() {
 
         val settings = RecordingPreferences.load(this)
         maxDurationMs = settings.durationLimit.durationMs
+        safetyAlertsEnabled = settings.safetyAlertsEnabled
+        stopOnLowStorage = settings.stopOnLowStorage
+        safetyWarningRes = null
+        stopReasonRes = null
+        lastSafetyCheckElapsed = 0L
         accumulatedActiveMs = 0L
         lastPerfLogMs = -10_000L
         isPaused = false
@@ -429,7 +449,7 @@ class ScreenCaptureService : Service() {
                     if (savedOk) notifyConfigApplied(localizedString(R.string.recording_saved))
                     CaptureNotification.update(
                         this,
-                        localizedString(R.string.notification_session_text),
+                        localizedString(stopReasonRes ?: R.string.notification_session_text),
                         isRecording = false,
                         isPaused = false,
                     )
@@ -443,6 +463,43 @@ class ScreenCaptureService : Service() {
         if (!timerActive) return accumulatedActiveMs
         if (isPaused) return accumulatedActiveMs
         return accumulatedActiveMs + (SystemClock.elapsedRealtime() - segmentStartedElapsed).coerceAtLeast(0L)
+    }
+
+    /** Safety checks are throttled to once per 30 seconds and never alter encoder settings. */
+    private fun checkRecordingSafety(): Boolean {
+        if (!safetyAlertsEnabled) {
+            safetyWarningRes = null
+            return false
+        }
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastSafetyCheckElapsed < SAFETY_CHECK_INTERVAL_MS) return false
+        lastSafetyCheckElapsed = now
+
+        val thermalStatus = thermalMonitor?.status ?: RecordingTelemetry.THERMAL_UNAVAILABLE
+        safetyWarningRes = if (thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) {
+            R.string.notification_thermal_warning
+        } else {
+            null
+        }
+
+        if (!isPaused) {
+            val availableBytes = runCatching {
+                @Suppress("DEPRECATION")
+                StatFs(Environment.getExternalStorageDirectory().absolutePath).availableBytes
+            }.getOrNull()
+            if (availableBytes != null && availableBytes <= LOW_STORAGE_WARNING_BYTES) {
+                safetyWarningRes = R.string.notification_low_storage
+            }
+            if (stopOnLowStorage && availableBytes != null &&
+                availableBytes <= LOW_STORAGE_STOP_BYTES
+            ) {
+                stopReasonRes = R.string.notification_storage_stop
+                notifyConfigApplied(localizedString(R.string.notification_storage_stop))
+                stopRecording()
+                return true
+            }
+        }
+        return false
     }
 
     private fun requestEndSession() {

@@ -41,6 +41,13 @@ enum class VideoQualityOption(
     }
 }
 
+/** Perfiles rápidos que combinan opciones existentes; no alteran el motor de captura. */
+enum class RecordingProfile(val labelRes: Int) {
+    LIGHT(R.string.profile_light),
+    BALANCED(R.string.profile_balanced),
+    QUALITY(R.string.profile_quality),
+}
+
 /** Opciones de resolución. Las dimensiones se derivan siempre de la relación de aspecto real. */
 enum class ResolutionOption(
     val key: String,
@@ -185,6 +192,8 @@ data class RecordingSettings(
     val themeMode: ThemeModeOption = ThemeModeOption.AUTO,
     val language: AppLanguageOption = AppLanguageOption.AUTO,
     val bubbleOpacityPercent: Int = 70,
+    val safetyAlertsEnabled: Boolean = true,
+    val stopOnLowStorage: Boolean = false,
 )
 
 /** Persistencia sencilla sin dependencias: SharedPreferences privadas de la app. */
@@ -202,6 +211,8 @@ object RecordingPreferences {
     private const val KEY_THEME_MODE = "theme_mode"
     private const val KEY_LANGUAGE = "app_language"
     private const val KEY_BUBBLE_OPACITY = "bubble_opacity_percent"
+    private const val KEY_SAFETY_ALERTS = "safety_alerts_enabled"
+    private const val KEY_STOP_LOW_STORAGE = "stop_on_low_storage"
 
     fun load(context: Context): RecordingSettings {
         val prefs: SharedPreferences = context.applicationContext
@@ -218,6 +229,8 @@ object RecordingPreferences {
             themeMode = ThemeModeOption.fromKey(prefs.getString(KEY_THEME_MODE, null)),
             language = AppLanguageOption.fromKey(prefs.getString(KEY_LANGUAGE, null)),
             bubbleOpacityPercent = prefs.getInt(KEY_BUBBLE_OPACITY, 70).coerceIn(25, 100),
+            safetyAlertsEnabled = prefs.getBoolean(KEY_SAFETY_ALERTS, true),
+            stopOnLowStorage = prefs.getBoolean(KEY_STOP_LOW_STORAGE, false),
         )
     }
 
@@ -236,6 +249,8 @@ object RecordingPreferences {
             .putString(KEY_THEME_MODE, settings.themeMode.key)
             .putString(KEY_LANGUAGE, settings.language.key)
             .putInt(KEY_BUBBLE_OPACITY, settings.bubbleOpacityPercent.coerceIn(25, 100))
+            .putBoolean(KEY_SAFETY_ALERTS, settings.safetyAlertsEnabled)
+            .putBoolean(KEY_STOP_LOW_STORAGE, settings.stopOnLowStorage)
             .apply()
     }
 }

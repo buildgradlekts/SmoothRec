@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmoothRec</string>
+    <string name="quick_tile_label">Abrir SmoothRec</string>
 
     <string name="nav_home">Inicio</string>
     <string name="nav_recordings">Grabaciones</string>
@@ -59,11 +60,31 @@
     <string name="recording_open_error">No hay un reproductor disponible</string>
     <string name="recording_share_chooser">Compartir vídeo</string>
     <string name="recording_meta_format">%1$s · %2$s · %3$s</string>
+    <string name="recordings_search_hint">Buscar grabaciones</string>
+    <string name="recordings_sort_date">Fecha</string>
+    <string name="recordings_sort_size">Tamaño</string>
+    <string name="recordings_sort_duration">Duración</string>
+    <string name="recordings_select">Seleccionar</string>
+    <string name="recordings_share_selected">Compartir</string>
+    <string name="recordings_delete_selected">Borrar</string>
+    <string name="recordings_selected_count">%1$d seleccionados</string>
+    <string name="recordings_filtered_count">%1$d de %2$d vídeos</string>
+    <string name="recordings_search_no_results">Ninguna grabación coincide con la búsqueda.</string>
+    <string name="recordings_delete_selected_title">¿Eliminar las grabaciones?</string>
+    <string name="recordings_delete_selected_message">Se eliminarán %1$d vídeos de forma permanente.</string>
+    <string name="recordings_delete_selected_done">Se eliminaron %1$d grabaciones</string>
+    <string name="recordings_share_error">No se pudieron compartir los vídeos seleccionados.</string>
+    <string name="recordings_select_item">Seleccionar grabación</string>
 
     <string name="settings_title">Ajustes</string>
 
     <string name="settings_quality">1. Calidad de vídeo</string>
     <string name="settings_bitrate">Bitrate</string>
+    <string name="profile_quick_title">Perfiles rápidos</string>
+    <string name="profile_light">Ligero</string>
+    <string name="profile_balanced">Equilibrado</string>
+    <string name="profile_quality">Calidad</string>
+    <string name="profile_estimate">Aprox. %1$d MB por hora (solo vídeo; tamaño variable). Se aplica a la próxima grabación.</string>
     <string name="quality_auto">Auto</string>
     <string name="quality_low">4 Mbps</string>
     <string name="quality_medium">8 Mbps</string>
@@ -77,6 +98,9 @@
     <string name="duration_30m">30 min</string>
     <string name="duration_60m">60 min</string>
     <string name="duration_limit_reached">Límite de duración alcanzado · vídeo guardado</string>
+    <string name="notification_low_storage">Queda poco espacio; libera almacenamiento pronto</string>
+    <string name="notification_thermal_warning">El dispositivo está caliente; considera detener la grabación</string>
+    <string name="notification_storage_stop">Espacio crítico: se detuvo la grabación y se guardó el vídeo</string>
 
     <string name="settings_resolution">2. Resolución</string>
     <string name="resolution_screen">Auto</string>
@@ -101,6 +125,10 @@
     <string name="channel_stereo">Estéreo</string>
 
     <string name="settings_watermark">5. Marca de agua</string>
+    <string name="settings_safety_title">Protección de grabación</string>
+    <string name="settings_safety_alerts">Avisar por temperatura y poco espacio</string>
+    <string name="settings_stop_low_storage">Detener con menos de 250 MB libres</string>
+    <string name="settings_safety_hint">Aviso de espacio bajo 1 GB y de temperatura grave (Android 10+). Se aplica a la próxima grabación.</string>
     <string name="watermark_toggle_label">Mostrar «SmoothRec» en el vídeo</string>
     <string name="watermark_hint">Añade una marca discreta, blanca y muy transparente en una esquina fija del MP4 final.</string>
 

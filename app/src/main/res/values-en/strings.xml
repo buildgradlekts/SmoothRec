@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmoothRec</string>
+    <string name="quick_tile_label">Open SmoothRec</string>
 
     <string name="nav_home">Home</string>
     <string name="nav_recordings">Recordings</string>
@@ -59,11 +60,31 @@
     <string name="recording_open_error">No video player available</string>
     <string name="recording_share_chooser">Share video</string>
     <string name="recording_meta_format">%1$s · %2$s · %3$s</string>
+    <string name="recordings_search_hint">Search recordings</string>
+    <string name="recordings_sort_date">Date</string>
+    <string name="recordings_sort_size">Size</string>
+    <string name="recordings_sort_duration">Length</string>
+    <string name="recordings_select">Select</string>
+    <string name="recordings_share_selected">Share</string>
+    <string name="recordings_delete_selected">Delete</string>
+    <string name="recordings_selected_count">%1$d selected</string>
+    <string name="recordings_filtered_count">%1$d of %2$d videos</string>
+    <string name="recordings_search_no_results">No recordings match this search.</string>
+    <string name="recordings_delete_selected_title">Delete selected recordings?</string>
+    <string name="recordings_delete_selected_message">%1$d videos will be permanently deleted.</string>
+    <string name="recordings_delete_selected_done">Deleted %1$d recordings</string>
+    <string name="recordings_share_error">Could not share the selected videos.</string>
+    <string name="recordings_select_item">Select recording</string>
 
     <string name="settings_title">Settings</string>
 
     <string name="settings_quality">1. Video quality</string>
     <string name="settings_bitrate">Bitrate</string>
+    <string name="profile_quick_title">Quick profiles</string>
+    <string name="profile_light">Light</string>
+    <string name="profile_balanced">Balanced</string>
+    <string name="profile_quality">Quality</string>
+    <string name="profile_estimate">Approx. %1$d MB per hour (video only; varies). Applies to the next recording.</string>
     <string name="quality_auto">Auto</string>
     <string name="quality_low">4 Mbps</string>
     <string name="quality_medium">8 Mbps</string>
@@ -77,6 +98,9 @@
     <string name="duration_30m">30 min</string>
     <string name="duration_60m">60 min</string>
     <string name="duration_limit_reached">Duration limit reached · video saved</string>
+    <string name="notification_low_storage">Low storage; free space soon</string>
+    <string name="notification_thermal_warning">Device is hot; consider stopping the recording</string>
+    <string name="notification_storage_stop">Storage is critically low; recording stopped and video saved</string>
 
     <string name="settings_resolution">2. Resolution</string>
     <string name="resolution_screen">Auto</string>
@@ -101,6 +125,10 @@
     <string name="channel_stereo">Stereo</string>
 
     <string name="settings_watermark">5. Watermark</string>
+    <string name="settings_safety_title">Recording safeguards</string>
+    <string name="settings_safety_alerts">Warn about heat and low storage</string>
+    <string name="settings_stop_low_storage">Stop below 250 MB free</string>
+    <string name="settings_safety_hint">Low-space warning below 1 GB and severe-heat warning (Android 10+). Applies to the next recording.</string>
     <string name="watermark_toggle_label">Show “SmoothRec” in video</string>
     <string name="watermark_hint">Adds a subtle, high-transparency white mark in a fixed corner of the final MP4.</string>
 

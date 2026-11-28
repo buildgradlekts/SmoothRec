@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmoothRec</string>
+    <string name="quick_tile_label">فتح SmoothRec</string>
 
     <string name="nav_home">الرئيسية</string>
     <string name="nav_recordings">التسجيلات</string>
@@ -59,11 +60,31 @@
     <string name="recording_open_error">لا يتوفر مشغل فيديو</string>
     <string name="recording_share_chooser">مشاركة الفيديو</string>
     <string name="recording_meta_format">%1$s · %2$s · %3$s</string>
+    <string name="recordings_search_hint">البحث في التسجيلات</string>
+    <string name="recordings_sort_date">التاريخ</string>
+    <string name="recordings_sort_size">الحجم</string>
+    <string name="recordings_sort_duration">المدة</string>
+    <string name="recordings_select">تحديد</string>
+    <string name="recordings_share_selected">مشاركة</string>
+    <string name="recordings_delete_selected">حذف</string>
+    <string name="recordings_selected_count">تم تحديد %1$d</string>
+    <string name="recordings_filtered_count">%1$d من %2$d فيديو</string>
+    <string name="recordings_search_no_results">لا توجد تسجيلات تطابق البحث.</string>
+    <string name="recordings_delete_selected_title">حذف التسجيلات المحددة؟</string>
+    <string name="recordings_delete_selected_message">سيتم حذف %1$d فيديو نهائياً.</string>
+    <string name="recordings_delete_selected_done">تم حذف %1$d تسجيلات</string>
+    <string name="recordings_share_error">تعذرت مشاركة الفيديوهات المحددة.</string>
+    <string name="recordings_select_item">تحديد التسجيل</string>
 
     <string name="settings_title">الإعدادات</string>
 
     <string name="settings_quality">1. جودة الفيديو</string>
     <string name="settings_bitrate">معدل البت</string>
+    <string name="profile_quick_title">ملفات سريعة</string>
+    <string name="profile_light">خفيف</string>
+    <string name="profile_balanced">متوازن</string>
+    <string name="profile_quality">جودة</string>
+    <string name="profile_estimate">حوالي %1$d ميغابايت في الساعة (الفيديو فقط؛ الحجم متغير). يسري على التسجيل التالي.</string>
     <string name="quality_auto">تلقائي</string>
     <string name="quality_low">4 Mbps</string>
     <string name="quality_medium">8 Mbps</string>
@@ -77,6 +98,9 @@
     <string name="duration_30m">30 دقيقة</string>
     <string name="duration_60m">60 دقيقة</string>
     <string name="duration_limit_reached">تم بلوغ الحد الأقصى للمدة · تم حفظ الفيديو</string>
+    <string name="notification_low_storage">المساحة منخفضة؛ أخلِ مساحة قريباً</string>
+    <string name="notification_thermal_warning">الجهاز ساخن؛ يُنصح بإيقاف التسجيل</string>
+    <string name="notification_storage_stop">المساحة منخفضة جداً؛ أُوقف التسجيل وحُفظ الفيديو</string>
 
     <string name="settings_resolution">2. الدقة</string>
     <string name="resolution_screen">تلقائي</string>
@@ -101,6 +125,10 @@
     <string name="channel_stereo">ستيريو</string>
 
     <string name="settings_watermark">5. العلامة المائية</string>
+    <string name="settings_safety_title">حماية التسجيل</string>
+    <string name="settings_safety_alerts">تنبيه عند الحرارة أو انخفاض المساحة</string>
+    <string name="settings_stop_low_storage">الإيقاف عند أقل من 250 ميغابايت</string>
+    <string name="settings_safety_hint">تنبيه المساحة عند أقل من 1 غيغابايت والحرارة الشديدة في Android 10+. يسري على التسجيل التالي.</string>
     <string name="watermark_toggle_label">إظهار «SmoothRec» في الفيديو</string>
     <string name="watermark_hint">يضيف علامة بيضاء أنيقة وشفافة للغاية في زاوية ثابتة من ملف MP4 النهائي.</string>
 

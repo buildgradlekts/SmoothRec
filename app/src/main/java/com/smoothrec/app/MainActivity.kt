@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -18,12 +19,17 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.text.format.DateFormat
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.LongSparseArray
 import android.util.LruCache
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.ListView
@@ -59,6 +65,7 @@ class MainActivity : Activity(), SetupHost {
 
     private enum class UiState { READY, REQUESTING, SESSION, RECORDING, PAUSED, STOPPED }
     private enum class Tab { HOME, RECORDINGS }
+    private enum class RecordingsSort { DATE, SIZE, DURATION }
 
     private lateinit var homeView: View
     private lateinit var recordingsView: View
@@ -91,6 +98,17 @@ class MainActivity : Activity(), SetupHost {
     private lateinit var recordingsList: ListView
     private lateinit var recordingsEmpty: View
     private lateinit var recordingsCount: TextView
+    private lateinit var recordingsEmptyHint: TextView
+    private lateinit var recordingsSearch: EditText
+    private lateinit var recordingsSortButton: Button
+    private lateinit var recordingsSelectButton: Button
+    private lateinit var selectionToolbar: View
+    private lateinit var selectionCount: TextView
+    private lateinit var shareSelectedButton: Button
+    private lateinit var deleteSelectedButton: Button
+    private var selectionMode = false
+    private var recordingsSort = RecordingsSort.DATE
+    private val selectedRecordingIds = linkedSetOf<Long>()
 
     private var uiState: UiState = UiState.READY
     private var activeTab: Tab = Tab.HOME
@@ -225,9 +243,11 @@ class MainActivity : Activity(), SetupHost {
         recordingsList = findViewById(R.id.recordingsList)
         recordingsEmpty = findViewById(R.id.recordingsEmpty)
         recordingsCount = findViewById(R.id.recordingsCount)
+        recordingsEmptyHint = findViewById(R.id.recordingsEmptyHint)
 
         recordingsAdapter = RecordingsAdapter()
         recordingsList.adapter = recordingsAdapter
+        bindRecordingsControls()
 
         findViewById<ImageButton>(R.id.settingsButton).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
@@ -264,6 +284,15 @@ class MainActivity : Activity(), SetupHost {
             registerReceiver(telemetryReceiver, telemetryFilter)
         }
         refreshSettingsLabel()
+    }
+
+    @Deprecated("Use the system back dispatcher")
+    override fun onBackPressed() {
+        if (selectionMode) {
+            setSelectionMode(false)
+        } else {
+            super.onBackPressed()
+        }
     }
 
     override fun onResume() {
@@ -681,16 +710,147 @@ class MainActivity : Activity(), SetupHost {
         recordButton.animate().scaleX(1f).scaleY(1f).setDuration(150L).start()
     }
 
+    private fun bindRecordingsControls() {
+        recordingsSearch = findViewById(R.id.recordingsSearch)
+        recordingsSortButton = findViewById(R.id.recordingsSortButton)
+        recordingsSelectButton = findViewById(R.id.recordingsSelectButton)
+        selectionToolbar = findViewById(R.id.recordingSelectionToolbar)
+        selectionCount = findViewById(R.id.recordingSelectionCount)
+        shareSelectedButton = findViewById(R.id.recordingShareSelectedButton)
+        deleteSelectedButton = findViewById(R.id.recordingDeleteSelectedButton)
+
+        recordingsSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                applyRecordingFilters()
+            }
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+        recordingsSortButton.setOnClickListener {
+            recordingsSort = when (recordingsSort) {
+                RecordingsSort.DATE -> RecordingsSort.SIZE
+                RecordingsSort.SIZE -> RecordingsSort.DURATION
+                RecordingsSort.DURATION -> RecordingsSort.DATE
+            }
+            applyRecordingFilters()
+        }
+        recordingsSelectButton.setOnClickListener { setSelectionMode(true) }
+        findViewById<Button>(R.id.recordingCancelSelectionButton)
+            .setOnClickListener { setSelectionMode(false) }
+        shareSelectedButton.setOnClickListener { shareSelectedRecordings() }
+        deleteSelectedButton.setOnClickListener { confirmDeleteSelectedRecordings() }
+        updateRecordingSortLabel()
+    }
+
+    private fun updateRecordingSortLabel() {
+        recordingsSortButton.setText(
+            when (recordingsSort) {
+                RecordingsSort.DATE -> R.string.recordings_sort_date
+                RecordingsSort.SIZE -> R.string.recordings_sort_size
+                RecordingsSort.DURATION -> R.string.recordings_sort_duration
+            },
+        )
+    }
+
+    private fun applyRecordingFilters() {
+        recordingsAdapter.filter(recordingsSearch.text?.toString().orEmpty(), recordingsSort)
+        updateRecordingListUi()
+        updateSelectionUi(refreshRows = false)
+        updateRecordingSortLabel()
+    }
+
+    private fun updateRecordingListUi() {
+        val shown = recordingsAdapter.count
+        val total = recordingsAdapter.totalCount
+        recordingsCount.text = getString(R.string.recordings_filtered_count, shown, total)
+        val empty = shown == 0
+        recordingsEmpty.visibility = if (empty) View.VISIBLE else View.GONE
+        recordingsList.visibility = if (empty) View.GONE else View.VISIBLE
+        recordingsEmptyHint.setText(
+            if (total > 0) R.string.recordings_search_no_results else R.string.recordings_empty_hint,
+        )
+    }
+
+    private fun setSelectionMode(enabled: Boolean) {
+        selectionMode = enabled
+        if (!enabled) selectedRecordingIds.clear()
+        recordingsSelectButton.visibility = if (enabled) View.GONE else View.VISIBLE
+        selectionToolbar.visibility = if (enabled) View.VISIBLE else View.GONE
+        updateSelectionUi()
+    }
+
+    private fun toggleRecordingSelection(id: Long) {
+        if (!selectionMode) selectionMode = true
+        if (!selectedRecordingIds.add(id)) selectedRecordingIds.remove(id)
+        recordingsSelectButton.visibility = if (selectionMode) View.GONE else View.VISIBLE
+        selectionToolbar.visibility = if (selectionMode) View.VISIBLE else View.GONE
+        updateSelectionUi()
+    }
+
+    private fun updateSelectionUi(refreshRows: Boolean = true) {
+        if (!::selectionToolbar.isInitialized) return
+        selectionCount.text = getString(R.string.recordings_selected_count, selectedRecordingIds.size)
+        shareSelectedButton.isEnabled = selectedRecordingIds.isNotEmpty()
+        deleteSelectedButton.isEnabled = selectedRecordingIds.isNotEmpty()
+        if (refreshRows) recordingsAdapter.notifyDataSetChanged()
+    }
+
+    private fun shareSelectedRecordings() {
+        val selected = recordingsAdapter.itemsForIds(selectedRecordingIds)
+        if (selected.isEmpty()) return
+        try {
+            val uris = ArrayList<Uri>(selected.map { it.uri })
+            val clip = ClipData.newUri(contentResolver, "SmoothRec", uris.first())
+            uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
+            val intent = Intent(Intent.ACTION_SEND_MULTIPLE)
+                .setType("video/mp4")
+                .putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            intent.clipData = clip
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            startActivity(Intent.createChooser(intent, getString(R.string.recording_share_chooser)))
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.recordings_share_error, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun confirmDeleteSelectedRecordings() {
+        val selected = recordingsAdapter.itemsForIds(selectedRecordingIds)
+        if (selected.isEmpty()) return
+        AlertDialog.Builder(this)
+            .setTitle(R.string.recordings_delete_selected_title)
+            .setMessage(getString(R.string.recordings_delete_selected_message, selected.size))
+            .setPositiveButton(R.string.recording_delete) { _, _ ->
+                ioExecutor.execute {
+                    var deleted = 0
+                    selected.forEach { item ->
+                        if (RecordingStore.deleteRecording(applicationContext, item)) {
+                            deleted++
+                            thumbCache.remove(item.id)
+                        }
+                    }
+                    runOnUiThread {
+                        setSelectionMode(false)
+                        Toast.makeText(
+                            this,
+                            if (deleted > 0) getString(R.string.recordings_delete_selected_done, deleted)
+                            else getString(R.string.recording_delete_error),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                        loadRecordings()
+                    }
+                }
+            }
+            .setNegativeButton(R.string.common_cancel, null)
+            .show()
+    }
+
     private fun loadRecordings() {
         ioExecutor.execute {
             val items = RecordingStore.listRecordings(applicationContext)
             runOnUiThread {
                 if (isDestroyed || isFinishing) return@runOnUiThread
                 recordingsAdapter.submit(items)
-                recordingsCount.text = getString(R.string.recordings_count, items.size)
-                val empty = items.isEmpty()
-                recordingsEmpty.visibility = if (empty) View.VISIBLE else View.GONE
-                recordingsList.visibility = if (empty) View.GONE else View.VISIBLE
+                applyRecordingFilters()
             }
         }
     }
@@ -737,6 +897,7 @@ class MainActivity : Activity(), SetupHost {
     }
 
     private inner class RecordingsAdapter : BaseAdapter() {
+        private val allItems = ArrayList<RecordingStore.RecordingItem>()
         private val items = ArrayList<RecordingStore.RecordingItem>()
         private val pendingThumbs = LongSparseArray<Boolean>()
         private var thumbRequests = 0
@@ -749,10 +910,28 @@ class MainActivity : Activity(), SetupHost {
             )
             thumbRequests = 0
             thumbDuplicates = 0
+            allItems.clear()
+            allItems.addAll(newItems)
+            selectedRecordingIds.retainAll(newItems.mapTo(HashSet()) { it.id })
+        }
+
+        val totalCount: Int get() = allItems.size
+
+        fun filter(query: String, sort: RecordingsSort) {
+            val cleanQuery = query.trim().lowercase(Locale.ROOT)
+            val filtered = allItems.filter { it.displayName.lowercase(Locale.ROOT).contains(cleanQuery) }
+            val sorted = when (sort) {
+                RecordingsSort.DATE -> filtered.sortedByDescending { it.dateAddedSec }
+                RecordingsSort.SIZE -> filtered.sortedByDescending { it.sizeBytes }
+                RecordingsSort.DURATION -> filtered.sortedByDescending { it.durationMs }
+            }
             items.clear()
-            items.addAll(newItems)
+            items.addAll(sorted)
             notifyDataSetChanged()
         }
+
+        fun itemsForIds(ids: Set<Long>): List<RecordingStore.RecordingItem> =
+            allItems.filter { it.id in ids }
 
         override fun getCount(): Int = items.size
         override fun getItem(position: Int): RecordingStore.RecordingItem = items[position]
@@ -773,6 +952,7 @@ class MainActivity : Activity(), SetupHost {
                     playBtn = view.findViewById(R.id.recordingPlayBtn),
                     shareBtn = view.findViewById(R.id.recordingShareBtn),
                     deleteBtn = view.findViewById(R.id.recordingDeleteBtn),
+                    selectCheck = view.findViewById(R.id.recordingSelectCheck),
                 )
                 view.tag = holder
             } else {
@@ -782,6 +962,17 @@ class MainActivity : Activity(), SetupHost {
 
             val item = getItem(position)
             holder.boundId = item.id
+            holder.selectCheck.setOnCheckedChangeListener(null)
+            holder.selectCheck.visibility = if (selectionMode) View.VISIBLE else View.GONE
+            holder.selectCheck.contentDescription = getString(R.string.recordings_select_item)
+            holder.selectCheck.isChecked = item.id in selectedRecordingIds
+            holder.selectCheck.setOnCheckedChangeListener { _, checked ->
+                if (checked != (item.id in selectedRecordingIds)) toggleRecordingSelection(item.id)
+            }
+            val actionsVisibility = if (selectionMode) View.GONE else View.VISIBLE
+            holder.playBtn.visibility = actionsVisibility
+            holder.shareBtn.visibility = actionsVisibility
+            holder.deleteBtn.visibility = actionsVisibility
             holder.name.text = item.displayName
             val durationStr = formatDuration(item.durationMs)
             holder.durationBadge.text = durationStr
@@ -829,7 +1020,13 @@ class MainActivity : Activity(), SetupHost {
                 }
             }
 
-            view.setOnClickListener { playRecording(item) }
+            view.setOnClickListener {
+                if (selectionMode) toggleRecordingSelection(item.id) else playRecording(item)
+            }
+            view.setOnLongClickListener {
+                if (!selectionMode) toggleRecordingSelection(item.id)
+                true
+            }
             holder.playBtn.setOnClickListener { playRecording(item) }
             holder.shareBtn.setOnClickListener { shareRecording(item) }
             holder.deleteBtn.setOnClickListener { confirmDeleteRecording(item) }
@@ -856,6 +1053,7 @@ class MainActivity : Activity(), SetupHost {
         val playBtn: ImageButton,
         val shareBtn: ImageButton,
         val deleteBtn: ImageButton,
+        val selectCheck: CheckBox,
         var boundId: Long = -1L,
     )
 

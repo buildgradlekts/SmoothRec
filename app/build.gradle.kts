@@ -13,8 +13,8 @@ android {
         applicationId = "com.smoothrec.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 14
-        versionName = "0.5.7"
+        versionCode = 15
+        versionName = "0.5.8"
     }
 
     buildTypes {

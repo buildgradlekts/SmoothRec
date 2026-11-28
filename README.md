@@ -3,7 +3,7 @@
 Grabador de pantalla nativo desarrollado en **Kotlin** con Android SDK. Sin Compose, sin NDK, sin C++ y sin dependencias externas más allá del propio SDK y la biblioteca estándar de Kotlin.
 
 - `applicationId`: `com.smoothrec.app`
-- `versionCode 14` · `versionName 0.5.7`
+- `versionCode 15` · `versionName 0.5.8`
 - `minSdk 23` · `targetSdk 35` · `compileSdk 35` · JVM 17
 - Interfaz XML con superficies Liquid Glass, controles de grabación, navegación inferior flotante y ajustes en temas claro y oscuro.
 - Salida en MP4 dentro de `Movies/SmoothRec` mediante MediaStore.
@@ -12,21 +12,21 @@ Grabador de pantalla nativo desarrollado en **Kotlin** con Android SDK. Sin Comp
 
 | Repositorio | Uso | Última release |
 |---|---|---|
-| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio principal y fuente de actualizaciones OTA | **v14 · 0.5.7 · código 14** |
+| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio principal y fuente de actualizaciones OTA | **v15 · 0.5.8 · código 15** |
 | [`buildgradlekts/SmoothRec-Grabador-De-Pantalla`](https://github.com/buildgradlekts/SmoothRec-Grabador-De-Pantalla) | Repositorio histórico; mantiene la v8 | v8 · 0.5.1 · código 8 |
 
 ### Descarga actual
 
-- APK directo (v14): https://github.com/buildgradlekts/SmoothRec/releases/download/v14/app-debug.apk
-- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/v14
-- SHA-256: `152001f390aee2367eaf2c53d97800be1e871d51a63ac7da9483466a04f1b329`
+- APK directo (v15): https://github.com/buildgradlekts/SmoothRec/releases/download/v15/app-debug.apk
+- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/v15
+- SHA-256: `62dcefdc916f0d1556e112f995f32a44e0cf8316dac3728ecdc4d69a267ab932`
 - Firma: certificado `Android Debug`, con la misma huella SHA-256 `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9` que las versiones anteriores, por lo que Android permite actualizar sin desinstalar.
 
 Para instalar un APK descargado fuera de Play Store, Android puede pedir autorizar **“Instalar aplicaciones desconocidas”**. No desinstales la versión anterior si quieres conservar los vídeos y las preferencias.
 
 > Nota: la v8 instalada busca actualizaciones en el repositorio histórico. Instala una vez la v9 o posterior desde el repositorio principal para que la app pase a consultar `buildgradlekts/SmoothRec`.
 
-> La v14 incorpora el rediseño Liquid Glass descrito en *Interfaz*. El código fuente correspondiente está en `main`.
+> La v15 incorpora perfiles rápidos, avisos de protección y nuevas herramientas de biblioteca. El código fuente correspondiente está en `main`.
 
 ## Interfaz
 
@@ -34,6 +34,10 @@ Para instalar un APK descargado fuera de Play Store, Android puede pedir autoriz
 - Botones de opciones con estilos diferenciados para selección y respuesta táctil ripple.
 - Barra inferior flotante con indicador de sección seleccionada; conserva las acciones y destinos existentes.
 - Variantes de cristal para los temas claro y oscuro, sin dependencias externas ni desenfoque en tiempo real para mantener compatibilidad y fluidez en Android 6.0 (API 23) y posteriores.
+- Perfiles rápidos Ligero, Equilibrado y Calidad; la estimación de tamaño por hora es orientativa y se mantiene disponible el ajuste detallado.
+- Biblioteca con búsqueda, orden por fecha/tamaño/duración y selección múltiple para compartir o borrar.
+- Avisos opcionales por poco espacio (menos de 1 GB) o temperatura grave; el usuario puede activar la detención segura al quedar menos de 250 MB libres. No se cambian FPS ni calidad automáticamente.
+- Mosaico opcional de Ajustes rápidos (Android 7+): abre SmoothRec; el permiso de captura del sistema sigue siendo obligatorio.
 
 ## Actualizaciones dentro de la app (OTA)
 
@@ -49,7 +53,7 @@ https://api.github.com/repos/buildgradlekts/SmoothRec/releases/latest
 - El permiso de instalación se solicita **después** de descargar y verificar. Al volver de Ajustes se lanza el instalador; «Ahora no» deja el APK cacheado.
 - Si queda un APK válido sin instalar, Inicio muestra la fila **«Actualización lista para instalar»**.
 - Solo se aceptan URL **HTTPS**, releases publicados (se ignoran borradores, prereleases y assets cuyo estado no sea `uploaded`) y assets `.apk`.
-- Se prefiere el `versionCode` explícito de las notas (`versionCode: 13`); si no está, se usa el tag como referencia. Se ignoran las versiones ya omitidas con «No volver a preguntar».
+- Se prefiere el `versionCode` explícito de las notas (por ejemplo `versionCode: 15`); si no está, se usa el tag como referencia. Se ignoran las versiones ya omitidas con «No volver a preguntar».
 - Antes de abrir el instalador se validan SHA-256 (`digest`, asset `.sha256` o línea `SHA-256:` de las notas), `applicationId`, `versionCode`, `minSdk` y huella del certificado de firma.
 - La instalación **nunca** es silenciosa: se confirma con el instalador oficial de Android.
 - Si GitHub no responde o devuelve un error HTTP distinto de 404, se muestra un mensaje de error; 404 significa “sin releases publicados”. Tras un error se reintenta a los 15 min; el intervalo normal de comprobación es de 6 h.
@@ -120,7 +124,7 @@ Cambios aplicados al motor sin modificar la interfaz, el audio, las preferencias
 - Los fallos de liberación de codec/Surface que antes se silenciaban ahora quedan registrados en el diagnóstico.
 - Telemetría separada y real: `captureFps` mide frames entregados por `SurfaceTexture`; `effectiveFps` mide los PTS de MediaCodec. Se registran frames obsoletos, cola máxima, edad máxima del frame, huecos de PTS, escrituras lentas y estado térmico (`PowerManager`, API 29+).
 - Contadores primitivos y snapshots publicados como máximo dos veces por segundo. La ruta estable del muxer no copia `ByteBuffer`.
-- `ThermalMonitor` solo informa: no reduce resolución, bitrate ni FPS automáticamente.
+- `ThermalMonitor` informa y puede avisar al usuario cuando el estado térmico es grave; nunca cambia resolución, bitrate ni FPS automáticamente.
 
 Los datos se escriben en `Descargas/SmoothRec-diagnostico.txt` con líneas `Telemetría:` cada 10 s y un resumen `Rendimiento:` / `Temperatura final:` al detener. Las comprobaciones de UI añaden las líneas `UI: fila de actualización comprobada en …ms (hilo=SmoothRecUpdate)` y `UI: miniaturas del lote anterior peticiones=N duplicadasEvitadas=M`. También se emite el broadcast `com.smoothrec.app.action.RECORDING_STATS` con `extra_capture_fps`, `extra_dropped_frames`, `extra_pts_gap_frames`, `extra_max_write_ms` y `extra_thermal_status`. El overlay flotante muestra únicamente FPS reales del encoder.
 
@@ -146,10 +150,10 @@ APK generado: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Estado de verificación
 
-- `assembleDebug`: correcto para la v14 (0.5.7).
+- `assembleDebug`: correcto para la v15 (0.5.8).
 - `test`: `NO-SOURCE` (el proyecto no tiene tests automáticos).
 - `lintDebug`: sin repetir en esta ronda; históricamente 17 errores y 100 avisos preexistentes.
-- El APK v14 mide 1.710.741 bytes y su SHA-256 es `152001f390aee2367eaf2c53d97800be1e871d51a63ac7da9483466a04f1b329`; `versionCode='14'`, `versionName='0.5.7'` y `minSdk='23'` verificados con `aapt dump badging`.
+- El APK v15 mide 1.828.881 bytes y su SHA-256 es `62dcefdc916f0d1556e112f995f32a44e0cf8316dac3728ecdc4d69a267ab932`; `versionCode='15'`, `versionName='0.5.8'` y `minSdk='23'` verificados con `aapt dump badging`.
 - La huella del certificado debug coincide con la de las versiones anteriores: `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9`, para permitir actualización OTA sin desinstalar.
 - No hay teléfono ni `adb` en este entorno: **no se ha validado en dispositivo** la instalación OTA real, la grabación simultánea de voz y audio interno, la estabilidad a 60 FPS en juegos ni las tres grabaciones seguidas en Android 14+.
 
@@ -160,6 +164,8 @@ APK generado: `app/build/outputs/apk/debug/app-debug.apk`
 - Control numérico libre de bitrate en kbps (por ahora se seleccionan perfiles: AUTO / Bajo / Medio / Alto / Ultra / Máximo).
 - Validación en dispositivo de grabaciones largas en segundo plano con las políticas de batería del fabricante, especialmente Samsung Galaxy A17 / One UI.
 - Interfaz editable para cambiar la URL del servidor OTA (el backend ya admite `setReleasesUrl`).
+- Validación en dispositivo de perfiles rápidos y estimación, búsqueda/orden/selección múltiple, mosaico de Ajustes rápidos (API 24+) y advertencias térmicas (API 29+).
+- Simular espacio disponible inferior a 1 GB y a 250 MB: revisar aviso, detención optativa, cierre correcto del MP4 y que la opción desactivada nunca detenga la grabación.
 
 ## Acerca de SmoothRec
 

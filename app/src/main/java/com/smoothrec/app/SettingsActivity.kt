@@ -25,6 +25,7 @@ import com.smoothrec.app.recording.ChannelOption
 import com.smoothrec.app.recording.DurationLimitOption
 import com.smoothrec.app.recording.FpsOption
 import com.smoothrec.app.recording.RecordingPreferences
+import com.smoothrec.app.recording.RecordingProfile
 import com.smoothrec.app.recording.RecordingSettings
 import com.smoothrec.app.recording.ResolutionOption
 import com.smoothrec.app.recording.ThemeModeOption
@@ -43,6 +44,14 @@ class SettingsActivity : Activity() {
 
     private lateinit var settings: RecordingSettings
     private var pendingUpdate: UpdateManager.UpdateInfo? = null
+
+    private val profileButtons: Map<RecordingProfile, Button> by lazy {
+        mapOf(
+            RecordingProfile.LIGHT to findViewById(R.id.profileLightButton),
+            RecordingProfile.BALANCED to findViewById(R.id.profileBalancedButton),
+            RecordingProfile.QUALITY to findViewById(R.id.profileQualityButton),
+        )
+    }
 
     private val qualityButtons: Map<VideoQualityOption, Button> by lazy {
         mapOf(
@@ -141,6 +150,7 @@ class SettingsActivity : Activity() {
         bindCaptureMode()
         bindAudioSettings()
         bindWatermarkSetting()
+        bindSafetySettings()
         bindAppearanceAndBubble()
         bindUpdatesSection()
         bindCreditsSection()
@@ -149,6 +159,28 @@ class SettingsActivity : Activity() {
     }
 
     private fun bindVideoSettings() {
+        profileButtons.forEach { (profile, button) ->
+            button.setOnClickListener {
+                settings = when (profile) {
+                    RecordingProfile.LIGHT -> settings.copy(
+                        videoQuality = VideoQualityOption.LOW,
+                        resolution = ResolutionOption.P720,
+                        fps = FpsOption.FPS_30,
+                    )
+                    RecordingProfile.BALANCED -> settings.copy(
+                        videoQuality = VideoQualityOption.AUTO,
+                        resolution = ResolutionOption.SCREEN,
+                        fps = FpsOption.FPS_60,
+                    )
+                    RecordingProfile.QUALITY -> settings.copy(
+                        videoQuality = VideoQualityOption.HIGH,
+                        resolution = ResolutionOption.P1080,
+                        fps = FpsOption.FPS_60,
+                    )
+                }
+                persistAndRefresh()
+            }
+        }
         qualityButtons.forEach { (option, button) ->
             button.setOnClickListener {
                 settings = settings.copy(videoQuality = option)
@@ -230,6 +262,27 @@ class SettingsActivity : Activity() {
         watermarkSwitch.setOnCheckedChangeListener { _, isChecked ->
             settings = settings.copy(watermarkEnabled = isChecked)
             RecordingPreferences.save(this, settings)
+        }
+    }
+
+    private fun bindSafetySettings() {
+        val alertsSwitch = findViewById<Switch>(R.id.safetyAlertsSwitch)
+        val storageSwitch = findViewById<Switch>(R.id.stopLowStorageSwitch)
+        alertsSwitch.isChecked = settings.safetyAlertsEnabled
+        storageSwitch.isChecked = settings.stopOnLowStorage
+        storageSwitch.isEnabled = settings.safetyAlertsEnabled
+        alertsSwitch.setOnCheckedChangeListener { _, checked ->
+            settings = settings.copy(safetyAlertsEnabled = checked)
+            storageSwitch.isEnabled = checked
+            if (!checked) {
+                settings = settings.copy(stopOnLowStorage = false)
+                storageSwitch.isChecked = false
+            }
+            persistAndRefresh()
+        }
+        storageSwitch.setOnCheckedChangeListener { _, checked ->
+            settings = settings.copy(stopOnLowStorage = checked)
+            persistAndRefresh()
         }
     }
 
@@ -405,5 +458,34 @@ class SettingsActivity : Activity() {
         updateChips(channelButtons, settings.channels)
         updateChips(themeButtons, settings.themeMode)
         updateChips(languageButtons, settings.language)
+        val selectedProfile = profileButtons.entries.firstOrNull { (profile, _) ->
+            when (profile) {
+                RecordingProfile.LIGHT -> settings.videoQuality == VideoQualityOption.LOW &&
+                    settings.resolution == ResolutionOption.P720 && settings.fps == FpsOption.FPS_30
+                RecordingProfile.BALANCED -> settings.videoQuality == VideoQualityOption.AUTO &&
+                    settings.resolution == ResolutionOption.SCREEN && settings.fps == FpsOption.FPS_60
+                RecordingProfile.QUALITY -> settings.videoQuality == VideoQualityOption.HIGH &&
+                    settings.resolution == ResolutionOption.P1080 && settings.fps == FpsOption.FPS_60
+            }
+        }?.key
+        profileButtons.forEach { (profile, button) ->
+            val selected = profile == selectedProfile
+            button.setBackgroundResource(
+                if (selected) R.drawable.chip_background_selected else R.drawable.chip_background,
+            )
+            button.setTextColor(if (selected) selectedText else normalText)
+        }
+        val estimateResolution = when (settings.resolution) {
+            ResolutionOption.P720 -> 1280 to 720
+            else -> 1920 to 1080
+        }
+        val estimateBps = settings.videoQuality.resolveBitrate(
+            estimateResolution.first,
+            estimateResolution.second,
+            settings.fps.value,
+        )
+        val estimatedMbPerHour = (estimateBps * 3600.0 / 8.0 / (1024.0 * 1024.0)).toInt()
+        findViewById<TextView>(R.id.profileEstimate).text =
+            getString(R.string.profile_estimate, estimatedMbPerHour)
     }
 }

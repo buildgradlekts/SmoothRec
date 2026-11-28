@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">SmoothRec</string>
+    <string name="quick_tile_label">SmoothRec खोलें</string>
 
     <string name="nav_home">होम</string>
     <string name="nav_recordings">रिकॉर्डिंग</string>
@@ -59,11 +60,31 @@
     <string name="recording_open_error">कोई वीडियो प्लेयर उपलब्ध नहीं है</string>
     <string name="recording_share_chooser">वीडियो साझा करें</string>
     <string name="recording_meta_format">%1$s · %2$s · %3$s</string>
+    <string name="recordings_search_hint">रिकॉर्डिंग खोजें</string>
+    <string name="recordings_sort_date">तारीख</string>
+    <string name="recordings_sort_size">आकार</string>
+    <string name="recordings_sort_duration">अवधि</string>
+    <string name="recordings_select">चुनें</string>
+    <string name="recordings_share_selected">साझा करें</string>
+    <string name="recordings_delete_selected">हटाएँ</string>
+    <string name="recordings_selected_count">%1$d चुने गए</string>
+    <string name="recordings_filtered_count">%1$d / %2$d वीडियो</string>
+    <string name="recordings_search_no_results">इस खोज से कोई रिकॉर्डिंग नहीं मिली।</string>
+    <string name="recordings_delete_selected_title">चुनी गई रिकॉर्डिंग हटाएँ?</string>
+    <string name="recordings_delete_selected_message">%1$d वीडियो स्थायी रूप से हटेंगे।</string>
+    <string name="recordings_delete_selected_done">%1$d रिकॉर्डिंग हटाई गईं</string>
+    <string name="recordings_share_error">चुने गए वीडियो साझा नहीं हो सके।</string>
+    <string name="recordings_select_item">रिकॉर्डिंग चुनें</string>
 
     <string name="settings_title">सेटिंग्स</string>
 
     <string name="settings_quality">1. वीडियो गुणवत्ता</string>
     <string name="settings_bitrate">बिटरेट</string>
+    <string name="profile_quick_title">त्वरित प्रोफ़ाइल</string>
+    <string name="profile_light">हल्का</string>
+    <string name="profile_balanced">संतुलित</string>
+    <string name="profile_quality">उच्च गुणवत्ता</string>
+    <string name="profile_estimate">लगभग %1$d MB प्रति घंटा (केवल वीडियो; आकार बदल सकता है)। अगली रिकॉर्डिंग पर लागू।</string>
     <string name="quality_auto">ऑटो</string>
     <string name="quality_low">4 Mbps</string>
     <string name="quality_medium">8 Mbps</string>
@@ -77,6 +98,9 @@
     <string name="duration_30m">30 मिनट</string>
     <string name="duration_60m">60 मिनट</string>
     <string name="duration_limit_reached">अधिकतम अवधि पूरी · वीडियो सहेजा गया</string>
+    <string name="notification_low_storage">स्टोरेज कम है; जल्द जगह खाली करें</string>
+    <string name="notification_thermal_warning">डिवाइस गर्म है; रिकॉर्डिंग रोकने पर विचार करें</string>
+    <string name="notification_storage_stop">स्टोरेज बहुत कम है; रिकॉर्डिंग रोककर वीडियो सहेजा गया</string>
 
     <string name="settings_resolution">2. रिज़ॉल्यूशन</string>
     <string name="resolution_screen">ऑटो</string>
@@ -101,6 +125,10 @@
     <string name="channel_stereo">स्टीरियो</string>
 
     <string name="settings_watermark">5. वॉटरमार्क</string>
+    <string name="settings_safety_title">रिकॉर्डिंग सुरक्षा</string>
+    <string name="settings_safety_alerts">गर्मी और कम स्टोरेज की चेतावनी</string>
+    <string name="settings_stop_low_storage">250 MB से कम जगह पर रोकें</string>
+    <string name="settings_safety_hint">1 GB से कम जगह और Android 10+ पर गंभीर तापमान की चेतावनी। अगली रिकॉर्डिंग पर लागू।</string>
     <string name="watermark_toggle_label">वीडियो में “SmoothRec” दिखाएं</string>
     <string name="watermark_hint">अंतिम MP4 के एक कोने में हल्का, सफेद और पारदर्शी वॉटरमार्क जोड़ता है।</string>
 

@@ -17,7 +17,7 @@ Grabador de pantalla nativo desarrollado en **Kotlin** con Android SDK. Sin Comp
 
 ### Descarga actual
 
-- APK directo (v14): https://github.com/buildgradlekts/SmoothRec/releases/download/v14/smoothrec-v0.5.7-code14-universal.apk
+- APK directo (v14): https://github.com/buildgradlekts/SmoothRec/releases/download/v14/app-debug.apk
 - Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/v14
 - SHA-256: `152001f390aee2367eaf2c53d97800be1e871d51a63ac7da9483466a04f1b329`
 - Firma: certificado `Android Debug`, con la misma huella SHA-256 `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9` que las versiones anteriores, por lo que Android permite actualizar sin desinstalar.

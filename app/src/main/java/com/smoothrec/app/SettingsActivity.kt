@@ -10,6 +10,9 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.view.MotionEvent
+import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.SeekBar
@@ -44,6 +47,7 @@ class SettingsActivity : Activity() {
 
     private lateinit var settings: RecordingSettings
     private var pendingUpdate: UpdateManager.UpdateInfo? = null
+    private var selectionAnimationsReady = false
 
     private val profileButtons: Map<RecordingProfile, Button> by lazy {
         mapOf(
@@ -156,6 +160,7 @@ class SettingsActivity : Activity() {
         bindCreditsSection()
 
         refreshSelection()
+        installButtonFeedback(findViewById(android.R.id.content))
     }
 
     private fun bindVideoSettings() {
@@ -441,11 +446,14 @@ class SettingsActivity : Activity() {
         fun <T> updateChips(map: Map<T, Button>, active: T) {
             map.forEach { (option, button) ->
                 val selected = option == active
+                val changedToSelected = selected && !button.isSelected
                 button.setBackgroundResource(
                     if (selected) R.drawable.chip_background_selected
                     else R.drawable.chip_background,
                 )
                 button.setTextColor(if (selected) selectedText else normalText)
+                button.isSelected = selected
+                if (selectionAnimationsReady && changedToSelected) animateSelection(button)
             }
         }
 
@@ -470,10 +478,13 @@ class SettingsActivity : Activity() {
         }?.key
         profileButtons.forEach { (profile, button) ->
             val selected = profile == selectedProfile
+            val changedToSelected = selected && !button.isSelected
             button.setBackgroundResource(
                 if (selected) R.drawable.chip_background_selected else R.drawable.chip_background,
             )
             button.setTextColor(if (selected) selectedText else normalText)
+            button.isSelected = selected
+            if (selectionAnimationsReady && changedToSelected) animateSelection(button)
         }
         val estimateResolution = when (settings.resolution) {
             ResolutionOption.P720 -> 1280 to 720
@@ -487,5 +498,58 @@ class SettingsActivity : Activity() {
         val estimatedMbPerHour = (estimateBps * 3600.0 / 8.0 / (1024.0 * 1024.0)).toInt()
         findViewById<TextView>(R.id.profileEstimate).text =
             getString(R.string.profile_estimate, estimatedMbPerHour)
+        selectionAnimationsReady = true
+    }
+
+    /** Brief press scale plus a subtle spring when a selected chip changes. */
+    private fun installButtonFeedback(view: View) {
+        if (view is Button || view is ImageButton) {
+            view.setOnTouchListener { touched, event ->
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> if (touched.isEnabled) {
+                        touched.animate().cancel()
+                        touched.animate()
+                            .scaleX(0.975f)
+                            .scaleY(0.975f)
+                            .setDuration(85L)
+                            .setInterpolator(DecelerateInterpolator())
+                            .start()
+                    }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        touched.animate().cancel()
+                        touched.animate()
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .setDuration(190L)
+                            .setInterpolator(DecelerateInterpolator(1.5f))
+                            .start()
+                    }
+                }
+                false
+            }
+        }
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) installButtonFeedback(view.getChildAt(index))
+        }
+    }
+
+    private fun animateSelection(button: Button) {
+        button.animate().cancel()
+        button.scaleX = 0.97f
+        button.scaleY = 0.97f
+        button.animate()
+            .scaleX(1.025f)
+            .scaleY(1.025f)
+            .setDuration(120L)
+            .setInterpolator(DecelerateInterpolator())
+            .withEndAction {
+                button.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .setDuration(150L)
+                    .setInterpolator(DecelerateInterpolator(1.5f))
+                    .start()
+            }
+            .start()
     }
 }

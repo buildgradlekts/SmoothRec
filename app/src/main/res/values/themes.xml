@@ -2,6 +2,11 @@
 <resources>
     <style name="Theme.SmoothRec" parent="Theme.SmoothRec.Dark" />
 
+    <style name="SmoothRecDialogWindowAnimation">
+        <item name="android:windowEnterAnimation">@anim/update_dialog_enter</item>
+        <item name="android:windowExitAnimation">@anim/update_dialog_exit</item>
+    </style>
+
     <style name="Theme.SmoothRec.Dark" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:colorPrimary">@color/dark_accent</item>
         <item name="android:colorAccent">@color/dark_accent</item>

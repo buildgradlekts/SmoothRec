@@ -7,14 +7,15 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
+import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -38,12 +39,13 @@ class UpdatePromptDialog(
     private val density = activity.resources.displayMetrics.density
     private fun dp(v: Int) = (v * density).toInt()
 
-    private val bgColor = TypedValue().let {
-        activity.theme.resolveAttribute(android.R.attr.colorBackground, it, true); it.data
-    }
     private val textPrimary = ThemeHelper.resolveColor(activity, R.attr.srTextPrimary)
     private val textSecondary = ThemeHelper.resolveColor(activity, R.attr.srTextSecondary)
     private val accent = ThemeHelper.resolveColor(activity, R.attr.srAccent)
+    private val selectedText = ThemeHelper.resolveColor(activity, R.attr.srChipSelectedText)
+    private val glassSurface = ThemeHelper.resolveColor(activity, R.attr.srGlassSurface)
+    private val glassBorder = ThemeHelper.resolveColor(activity, R.attr.srGlassBorder)
+    private val glassHighlight = ThemeHelper.resolveColor(activity, R.attr.srGlassHighlight)
 
     private lateinit var titleView: TextView
     private lateinit var subtitleView: TextView
@@ -56,7 +58,8 @@ class UpdatePromptDialog(
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             setGravity(Gravity.BOTTOM)
-            setDimAmount(0.6f)
+            setDimAmount(0.52f)
+            setWindowAnimations(R.style.SmoothRecDialogWindowAnimation)
         }
         dialog.setOnDismissListener { downloader?.cancel() }
         if (startReady) showReady() else showPrompt()
@@ -81,8 +84,11 @@ class UpdatePromptDialog(
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(20), dp(20), dp(16))
-            background = GradientDrawable().apply {
-                setColor(bgColor)
+            background = GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(blendToward(glassSurface, Color.WHITE, 0.12f), glassSurface),
+            ).apply {
+                setStroke(dp(1), glassBorder)
                 val r = dp(28).toFloat()
                 cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
             }
@@ -157,6 +163,7 @@ class UpdatePromptDialog(
         row.addView(textButton(R.string.update_sheet_later) { dialog.dismiss() })
         row.addView(pill(R.string.update_sheet_update) { onUpdateClicked() })
         actions.addView(row)
+        animateActionContent()
     }
 
     private fun showDownloading() {
@@ -180,6 +187,7 @@ class UpdatePromptDialog(
             dialog.dismiss()
         })
         actions.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        animateActionContent()
     }
 
     private fun showStatus(messageRes: Int) {
@@ -198,6 +206,7 @@ class UpdatePromptDialog(
         row.addView(textButton(R.string.update_sheet_later) { dialog.dismiss() })
         row.addView(pill(R.string.update_retry) { onUpdateClicked() })
         actions.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        animateActionContent()
     }
 
     // ---------- Acciones ----------
@@ -225,6 +234,7 @@ class UpdatePromptDialog(
         row.addView(textButton(R.string.update_perm_not_now) { dialog.dismiss() })
         row.addView(pill(R.string.update_perm_open) { openUnknownSourcesSettings() })
         actions.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
+        animateActionContent()
     }
 
     private fun openUnknownSourcesSettings() {
@@ -250,6 +260,7 @@ class UpdatePromptDialog(
         row.addView(textButton(R.string.update_sheet_later) { dialog.dismiss() })
         row.addView(pill(R.string.update_install) { verifyThenInstall() })
         actions.addView(row)
+        animateActionContent()
     }
 
     /** Verifica el APK guardado (hash, firma, versión) fuera del hilo principal y lo instala. */
@@ -259,6 +270,7 @@ class UpdatePromptDialog(
         actions.addView(TextView(activity).apply {
             setText(R.string.update_verifying); textSize = 14f; setTextColor(textSecondary)
         })
+        animateActionContent()
         Thread {
             val file = UpdateFileProvider.fileFor(activity)
             val sha = UpdateFileProvider.readMeta(activity)?.sha256 ?: info.sha256
@@ -330,16 +342,63 @@ class UpdatePromptDialog(
     private fun textButton(res: Int, onClick: () -> Unit) = TextView(activity).apply {
         setText(res); textSize = 14f; setTextColor(textPrimary)
         setPadding(dp(10), dp(12), dp(10), dp(12))
+        background = activity.getDrawable(R.drawable.secondary_pill_background)
+        gravity = Gravity.CENTER
+        isClickable = true
+        isFocusable = true
         setOnClickListener { onClick() }
     }
 
     private fun pill(res: Int, onClick: () -> Unit) = TextView(activity).apply {
-        setText(res); textSize = 16f; setTextColor(bgColor)
+        setText(res); textSize = 15f; setTextColor(selectedText)
         gravity = Gravity.CENTER
         setTypeface(typeface, android.graphics.Typeface.BOLD)
-        setPadding(dp(24), dp(12), dp(24), dp(12))
-        background = GradientDrawable().apply { setColor(textPrimary); cornerRadius = dp(28).toFloat() }
+        setPadding(dp(22), dp(12), dp(22), dp(12))
+        val shape = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(blendToward(accent, Color.WHITE, 0.16f), accent),
+        ).apply {
+            cornerRadius = dp(24).toFloat()
+            setStroke(dp(1), glassBorder)
+        }
+        val mask = GradientDrawable().apply {
+            setColor(Color.WHITE)
+            cornerRadius = dp(24).toFloat()
+        }
+        background = RippleDrawable(ColorStateList.valueOf(glassHighlight), shape, mask)
+        isClickable = true
+        isFocusable = true
         setOnClickListener { onClick() }
+    }
+
+    /** Small state transition keeps progress, retry and permission steps feeling continuous. */
+    private fun animateActionContent() {
+        actions.alpha = 0f
+        actions.translationY = dp(5).toFloat()
+        listOf(titleView, subtitleView).forEach { label ->
+            label.animate().cancel()
+            label.alpha = 0.82f
+            label.animate().alpha(1f).setDuration(180L)
+                .setInterpolator(DecelerateInterpolator(1.5f)).start()
+        }
+        actions.postOnAnimation {
+            actions.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setDuration(190L)
+                .setInterpolator(DecelerateInterpolator(1.5f))
+                .start()
+        }
+    }
+
+    private fun blendToward(color: Int, target: Int, amount: Float): Int {
+        val t = amount.coerceIn(0f, 1f)
+        return Color.argb(
+            Color.alpha(color),
+            (Color.red(color) + (Color.red(target) - Color.red(color)) * t).toInt(),
+            (Color.green(color) + (Color.green(target) - Color.green(color)) * t).toInt(),
+            (Color.blue(color) + (Color.blue(target) - Color.blue(color)) * t).toInt(),
+        )
     }
 
     /** Quita markdown y líneas técnicas (hash, firma) de las notas del release. */

@@ -3,7 +3,7 @@
 Grabador de pantalla nativo desarrollado en **Kotlin** con Android SDK. Sin Compose, sin NDK, sin C++ y sin dependencias externas más allá del propio SDK y la biblioteca estándar de Kotlin.
 
 - `applicationId`: `com.smoothrec.app`
-- `versionCode 15` · `versionName 0.5.8`
+- `versionCode 16` · `versionName 0.5.9`
 - `minSdk 23` · `targetSdk 35` · `compileSdk 35` · JVM 17
 - Interfaz XML con superficies Liquid Glass, controles de grabación, navegación inferior flotante y ajustes en temas claro y oscuro.
 - Salida en MP4 dentro de `Movies/SmoothRec` mediante MediaStore.
@@ -12,21 +12,21 @@ Grabador de pantalla nativo desarrollado en **Kotlin** con Android SDK. Sin Comp
 
 | Repositorio | Uso | Última release |
 |---|---|---|
-| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio principal y fuente de actualizaciones OTA | **v15 · 0.5.8 · código 15** |
+| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio principal y fuente de actualizaciones OTA | **v16 · 0.5.9 · código 16** |
 | [`buildgradlekts/SmoothRec-Grabador-De-Pantalla`](https://github.com/buildgradlekts/SmoothRec-Grabador-De-Pantalla) | Repositorio histórico; mantiene la v8 | v8 · 0.5.1 · código 8 |
 
 ### Descarga actual
 
-- APK directo (v15): https://github.com/buildgradlekts/SmoothRec/releases/download/v15/app-debug.apk
-- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/v15
-- SHA-256: `62dcefdc916f0d1556e112f995f32a44e0cf8316dac3728ecdc4d69a267ab932`
+- APK directo (v16): https://github.com/buildgradlekts/SmoothRec/releases/download/v16/app-debug.apk
+- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/v16
+- SHA-256: `b642d6f6dfdb5cd488eb01fe186ceb52e6d3f1e2f9f23bff803c5d4c3b83eea6`
 - Firma: certificado `Android Debug`, con la misma huella SHA-256 `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9` que las versiones anteriores, por lo que Android permite actualizar sin desinstalar.
 
 Para instalar un APK descargado fuera de Play Store, Android puede pedir autorizar **“Instalar aplicaciones desconocidas”**. No desinstales la versión anterior si quieres conservar los vídeos y las preferencias.
 
 > Nota: la v8 instalada busca actualizaciones en el repositorio histórico. Instala una vez la v9 o posterior desde el repositorio principal para que la app pase a consultar `buildgradlekts/SmoothRec`.
 
-> La v15 incorpora perfiles rápidos, avisos de protección y nuevas herramientas de biblioteca. El código fuente correspondiente está en `main`.
+> La v16 pule el Liquid Glass del diálogo OTA y los controles de Ajustes, con animaciones suaves. El código fuente correspondiente está en `main`.
 
 ## Interfaz
 
@@ -38,6 +38,7 @@ Para instalar un APK descargado fuera de Play Store, Android puede pedir autoriz
 - Biblioteca con búsqueda, orden por fecha/tamaño/duración y selección múltiple para compartir o borrar.
 - Avisos opcionales por poco espacio (menos de 1 GB) o temperatura grave; el usuario puede activar la detención segura al quedar menos de 250 MB libres. No se cambian FPS ni calidad automáticamente.
 - Mosaico opcional de Ajustes rápidos (Android 7+): abre SmoothRec; el permiso de captura del sistema sigue siendo obligatorio.
+- Diálogo OTA con superficie de cristal, acciones con ripple y transiciones de entrada, salida y cambio de estado; botones de Ajustes con respuesta táctil y selección animada.
 
 ## Actualizaciones dentro de la app (OTA)
 
@@ -53,7 +54,7 @@ https://api.github.com/repos/buildgradlekts/SmoothRec/releases/latest
 - El permiso de instalación se solicita **después** de descargar y verificar. Al volver de Ajustes se lanza el instalador; «Ahora no» deja el APK cacheado.
 - Si queda un APK válido sin instalar, Inicio muestra la fila **«Actualización lista para instalar»**.
 - Solo se aceptan URL **HTTPS**, releases publicados (se ignoran borradores, prereleases y assets cuyo estado no sea `uploaded`) y assets `.apk`.
-- Se prefiere el `versionCode` explícito de las notas (por ejemplo `versionCode: 15`); si no está, se usa el tag como referencia. Se ignoran las versiones ya omitidas con «No volver a preguntar».
+- Se prefiere el `versionCode` explícito de las notas (por ejemplo `versionCode: 16`); si no está, se usa el tag como referencia. Se ignoran las versiones ya omitidas con «No volver a preguntar».
 - Antes de abrir el instalador se validan SHA-256 (`digest`, asset `.sha256` o línea `SHA-256:` de las notas), `applicationId`, `versionCode`, `minSdk` y huella del certificado de firma.
 - La instalación **nunca** es silenciosa: se confirma con el instalador oficial de Android.
 - Si GitHub no responde o devuelve un error HTTP distinto de 404, se muestra un mensaje de error; 404 significa “sin releases publicados”. Tras un error se reintenta a los 15 min; el intervalo normal de comprobación es de 6 h.
@@ -150,10 +151,10 @@ APK generado: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Estado de verificación
 
-- `assembleDebug`: correcto para la v15 (0.5.8).
+- `assembleDebug`: correcto para la v16 (0.5.9).
 - `test`: `NO-SOURCE` (el proyecto no tiene tests automáticos).
 - `lintDebug`: sin repetir en esta ronda; históricamente 17 errores y 100 avisos preexistentes.
-- El APK v15 mide 1.828.881 bytes y su SHA-256 es `62dcefdc916f0d1556e112f995f32a44e0cf8316dac3728ecdc4d69a267ab932`; `versionCode='15'`, `versionName='0.5.8'` y `minSdk='23'` verificados con `aapt dump badging`.
+- El APK v16 mide 1.740.725 bytes y su SHA-256 es `b642d6f6dfdb5cd488eb01fe186ceb52e6d3f1e2f9f23bff803c5d4c3b83eea6`; `versionCode='16'`, `versionName='0.5.9'` y `minSdk='23'` verificados con `aapt dump badging`.
 - La huella del certificado debug coincide con la de las versiones anteriores: `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9`, para permitir actualización OTA sin desinstalar.
 - No hay teléfono ni `adb` en este entorno: **no se ha validado en dispositivo** la instalación OTA real, la grabación simultánea de voz y audio interno, la estabilidad a 60 FPS en juegos ni las tres grabaciones seguidas en Android 14+.
 

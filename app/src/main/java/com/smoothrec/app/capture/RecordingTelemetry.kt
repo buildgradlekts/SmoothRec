@@ -28,6 +28,9 @@ data class RecordingTelemetry(
     val slowWrites: Int = 0,
     val maxWriteMs: Int = 0,
     val thermalStatus: Int = THERMAL_UNAVAILABLE,
+    val processCpuPercentOneCore: Double = METRIC_UNAVAILABLE,
+    val processCpuDeltaMs: Long = METRIC_UNAVAILABLE_LONG,
+    val processPssKb: Long = METRIC_UNAVAILABLE_LONG,
 ) {
     fun toIntent(): Intent = Intent(ACTION_RECORDING_STATS).apply {
         putExtra(EXTRA_WIDTH, width)
@@ -51,6 +54,9 @@ data class RecordingTelemetry(
         putExtra(EXTRA_SLOW_WRITES, slowWrites)
         putExtra(EXTRA_MAX_WRITE_MS, maxWriteMs)
         putExtra(EXTRA_THERMAL_STATUS, thermalStatus)
+        putExtra(EXTRA_PROCESS_CPU_PERCENT_ONE_CORE, processCpuPercentOneCore)
+        putExtra(EXTRA_PROCESS_CPU_DELTA_MS, processCpuDeltaMs)
+        putExtra(EXTRA_PROCESS_PSS_KB, processPssKb)
     }
 
     companion object {
@@ -77,6 +83,9 @@ data class RecordingTelemetry(
         const val EXTRA_SLOW_WRITES = "extra_slow_writes"
         const val EXTRA_MAX_WRITE_MS = "extra_max_write_ms"
         const val EXTRA_THERMAL_STATUS = "extra_thermal_status"
+        const val EXTRA_PROCESS_CPU_PERCENT_ONE_CORE = "extra_process_cpu_percent_one_core"
+        const val EXTRA_PROCESS_CPU_DELTA_MS = "extra_process_cpu_delta_ms"
+        const val EXTRA_PROCESS_PSS_KB = "extra_process_pss_kb"
 
         const val STATE_READY = "ready"
         const val STATE_RUNNING = "running"
@@ -84,6 +93,8 @@ data class RecordingTelemetry(
         const val STATE_ERROR = "error"
 
         const val THERMAL_UNAVAILABLE = -1
+        const val METRIC_UNAVAILABLE = -1.0
+        const val METRIC_UNAVAILABLE_LONG = -1L
 
         fun fromIntent(intent: Intent): RecordingTelemetry = RecordingTelemetry(
             width = intent.getIntExtra(EXTRA_WIDTH, 0),
@@ -107,6 +118,15 @@ data class RecordingTelemetry(
             slowWrites = intent.getIntExtra(EXTRA_SLOW_WRITES, 0),
             maxWriteMs = intent.getIntExtra(EXTRA_MAX_WRITE_MS, 0),
             thermalStatus = intent.getIntExtra(EXTRA_THERMAL_STATUS, THERMAL_UNAVAILABLE),
+            processCpuPercentOneCore = intent.getDoubleExtra(
+                EXTRA_PROCESS_CPU_PERCENT_ONE_CORE,
+                METRIC_UNAVAILABLE,
+            ),
+            processCpuDeltaMs = intent.getLongExtra(
+                EXTRA_PROCESS_CPU_DELTA_MS,
+                METRIC_UNAVAILABLE_LONG,
+            ),
+            processPssKb = intent.getLongExtra(EXTRA_PROCESS_PSS_KB, METRIC_UNAVAILABLE_LONG),
         )
     }
 }

@@ -17,8 +17,10 @@ import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
 import android.util.Log
+import com.smoothrec.app.BuildConfig
 import com.smoothrec.app.R
 import com.smoothrec.app.audio.CaptureDiagnostics
+import com.smoothrec.app.audio.NativeAudioMixer
 import com.smoothrec.app.overlay.FloatingBarController
 import com.smoothrec.app.overlay.FpsOverlayController
 import com.smoothrec.app.recording.AudioSourceOption
@@ -27,6 +29,7 @@ import com.smoothrec.app.ui.LocaleHelper
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.Locale
 
 /**
  * Servicio en primer plano que gestiona la sesión MediaProjection, pausa/reanudación,
@@ -66,6 +69,7 @@ class ScreenCaptureService : Service() {
     private var overlay: FloatingBarController? = null
     private var fpsOverlay: FpsOverlayController? = null
     private var thermalMonitor: ThermalMonitor? = null
+    private val processMetricsMonitor = ProcessMetricsMonitor()
     @Volatile private var thermalTracking = false
     private var safetyAlertsEnabled = true
     private var stopOnLowStorage = false
@@ -98,19 +102,32 @@ class ScreenCaptureService : Service() {
 
     /** Publica telemetría real (captura, encoder, muxer y temperatura) sin tocar la UI. */
     private fun publishTelemetry(currentSession: CaptureSession, activeMs: Long) {
+        val processSample = processMetricsMonitor.latest
         val telemetry = currentSession.snapshotTelemetry(activeMs).copy(
             thermalStatus = thermalMonitor?.status
                 ?: RecordingTelemetry.THERMAL_UNAVAILABLE,
+            processCpuPercentOneCore = processSample?.cpuPercentOneCore
+                ?: RecordingTelemetry.METRIC_UNAVAILABLE,
+            processCpuDeltaMs = processSample?.cpuDeltaMs
+                ?: RecordingTelemetry.METRIC_UNAVAILABLE_LONG,
+            processPssKb = processSample?.pssKb
+                ?: RecordingTelemetry.METRIC_UNAVAILABLE_LONG,
         )
         sendBroadcast(telemetry.toIntent().setPackage(packageName))
         if (activeMs - lastPerfLogMs >= 10_000L) {
             lastPerfLogMs = activeMs
             CaptureDiagnostics.log(
                 "Telemetría: captura=${telemetry.captureFps}fps encoder=${telemetry.effectiveFps}fps " +
+                    "res=${telemetry.width}x${telemetry.height} targetFps=${telemetry.configuredFps} " +
+                    "audio=${telemetry.audioSource.key} " +
+                    "nativeMixerBuild=${BuildConfig.NATIVE_AUDIO_MIXER_ENABLED} " +
+                    "nativeMixerUsed=${NativeAudioMixer.wasUsed()} " +
                     "obsoletos=${telemetry.droppedFrames} colaMax=${telemetry.captureBacklogMax} " +
                     "edadMax=${telemetry.frameAgeMaxMs}ms huecosPTS=${telemetry.ptsGapFrames} " +
                     "huecoMax=${telemetry.maxPtsGapMs}ms escrituraMax=${telemetry.maxWriteMs}ms " +
-                    "temp=${telemetry.thermalStatus}",
+                    "temp=${telemetry.thermalStatus} tiempoActivoMs=$activeMs " +
+                    "cpuProcesoPct=${telemetry.processCpuPercentOneCore.toDiagnosticNumber()} " +
+                    "cpuDeltaMs=${telemetry.processCpuDeltaMs} pssKb=${telemetry.processPssKb}",
             )
         }
     }
@@ -274,6 +291,7 @@ class ScreenCaptureService : Service() {
         }
         val activeHost = host ?: return
         if (session != null || endRequested) return
+        NativeAudioMixer.resetUsage()
 
         val settings = RecordingPreferences.load(this)
         maxDurationMs = settings.durationLimit.durationMs
@@ -345,6 +363,7 @@ class ScreenCaptureService : Service() {
                     }
                     return@execute
                 }
+                if (!recordingStopPosted.get()) processMetricsMonitor.start()
                 newSession.appliedResolution?.let { result ->
                     val config = result.config
                     CaptureNotification.update(
@@ -365,6 +384,7 @@ class ScreenCaptureService : Service() {
             } catch (e: Exception) {
                 Log.e(TAG, "Fallo al iniciar la captura", e)
                 stopThermalMonitor()
+                processMetricsMonitor.stop()
                 mainHandler.post {
                     if (session === newSession) session = null
                     timerActive = false
@@ -390,6 +410,7 @@ class ScreenCaptureService : Service() {
         if (isPaused || endRequested) return
         accumulatedActiveMs = currentActiveElapsedMs()
         isPaused = true
+        processMetricsMonitor.stop()
         overlay?.onRecordingPaused()
         lifecycle.execute {
             currentSession.pause()
@@ -414,6 +435,9 @@ class ScreenCaptureService : Service() {
         overlay?.onRecordingResumed()
         lifecycle.execute {
             currentSession.resume()
+            if (session === currentSession && !recordingStopPosted.get()) {
+                processMetricsMonitor.start()
+            }
         }
         publishTelemetry(currentSession, accumulatedActiveMs)
         CaptureNotification.update(
@@ -429,6 +453,11 @@ class ScreenCaptureService : Service() {
 
     private fun stopRecording() {
         if (!recordingStopPosted.compareAndSet(false, true)) return
+        val audioSource = session?.snapshotTelemetry(currentActiveElapsedMs())?.audioSource?.key ?: "unknown"
+        CaptureDiagnostics.log(
+            "Mezclador: audio=$audioSource nativeMixerBuild=${BuildConfig.NATIVE_AUDIO_MIXER_ENABLED} " +
+                "nativeMixerUsed=${NativeAudioMixer.wasUsed()}",
+        )
         timerActive = false
         isPaused = false
         mainHandler.removeCallbacks(timerRunnable)
@@ -436,7 +465,9 @@ class ScreenCaptureService : Service() {
         overlay?.onRecordingStopped()
         hideFpsOverlay()
         stopThermalMonitor()
+        processMetricsMonitor.stop()
         lifecycle.execute {
+            processMetricsMonitor.stop()
             val current = session
             current?.release()
             val savedOk = current?.savedOk == true
@@ -524,6 +555,7 @@ class ScreenCaptureService : Service() {
         overlay = null
         hideFpsOverlay()
         stopThermalMonitor()
+        processMetricsMonitor.stop()
         val activeProjection = projection
         projection = null
         host?.release()
@@ -661,6 +693,7 @@ class ScreenCaptureService : Service() {
         overlay = null
         hideFpsOverlay()
         stopThermalMonitor()
+        processMetricsMonitor.stop()
         releaseWakeLock()
         lifecycle.execute {
             currentSession?.release()
@@ -674,3 +707,6 @@ class ScreenCaptureService : Service() {
         super.onDestroy()
     }
 }
+
+private fun Double.toDiagnosticNumber(): String =
+    if (!isFinite() || this < 0.0) "NA" else String.format(Locale.US, "%.1f", this)

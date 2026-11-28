@@ -617,6 +617,10 @@ class AudioMixer(private val sources: List<PcmSource>) : PcmProvider {
         val rightCount = sources[1].readAvailable(right)
         val count = minOf(buffer.size, maxOf(leftCount, rightCount))
 
+        if (NativeAudioMixer.mix(left, right, leftCount, rightCount, buffer, count)) {
+            return count
+        }
+
         for (i in 0 until count) {
             val l = if (i < leftCount) left[i].toFloat() else 0f
             val r = if (i < rightCount) right[i].toFloat() else 0f

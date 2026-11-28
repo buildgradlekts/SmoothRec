@@ -1,10 +1,11 @@
 # SmoothRec — Grabador de pantalla para Android
 
-Grabador de pantalla nativo desarrollado en **Kotlin** con Android SDK. Sin Compose, sin NDK, sin C++ y sin dependencias externas más allá del propio SDK y la biblioteca estándar de Kotlin.
+Grabador de pantalla desarrollado principalmente en **Kotlin** con Android SDK. Incluye una biblioteca C++ opcional vía Android NDK/JNI para evaluar la mezcla PCM; Kotlin continúa siendo la implementación predeterminada y alternativa. No hay dependencias externas de aplicación.
 
 - `applicationId`: `com.smoothrec.app`
-- `versionCode 16` · `versionName 0.5.9`
+- `versionCode 17` · `versionName 0.6.0`
 - `minSdk 23` · `targetSdk 35` · `compileSdk 35` · JVM 17
+- Android NDK `27.2.12479018` · CMake `3.22.1`; JNI opcional, desactivado por defecto.
 - Interfaz XML con superficies Liquid Glass, controles de grabación, navegación inferior flotante y ajustes en temas claro y oscuro.
 - Salida en MP4 dentro de `Movies/SmoothRec` mediante MediaStore.
 
@@ -12,21 +13,21 @@ Grabador de pantalla nativo desarrollado en **Kotlin** con Android SDK. Sin Comp
 
 | Repositorio | Uso | Última release |
 |---|---|---|
-| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio principal y fuente de actualizaciones OTA | **v16 · 0.5.9 · código 16** |
+| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio principal y fuente de actualizaciones OTA | **v17 · 0.6.0 · código 17** |
 | [`buildgradlekts/SmoothRec-Grabador-De-Pantalla`](https://github.com/buildgradlekts/SmoothRec-Grabador-De-Pantalla) | Repositorio histórico; mantiene la v8 | v8 · 0.5.1 · código 8 |
 
 ### Descarga actual
 
-- APK directo (v16): https://github.com/buildgradlekts/SmoothRec/releases/download/v16/app-debug.apk
-- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/v16
-- SHA-256: `b642d6f6dfdb5cd488eb01fe186ceb52e6d3f1e2f9f23bff803c5d4c3b83eea6`
+- APK directo (v17): https://github.com/buildgradlekts/SmoothRec/releases/download/v17/app-debug.apk
+- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/v17
+- SHA-256: `916ac4172ba438528d7abfac78e2c12db94ae3578c67d5b7370ed4e28f9ffaf7`
 - Firma: certificado `Android Debug`, con la misma huella SHA-256 `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9` que las versiones anteriores, por lo que Android permite actualizar sin desinstalar.
 
 Para instalar un APK descargado fuera de Play Store, Android puede pedir autorizar **“Instalar aplicaciones desconocidas”**. No desinstales la versión anterior si quieres conservar los vídeos y las preferencias.
 
 > Nota: la v8 instalada busca actualizaciones en el repositorio histórico. Instala una vez la v9 o posterior desde el repositorio principal para que la app pase a consultar `buildgradlekts/SmoothRec`.
 
-> La v16 pule el Liquid Glass del diálogo OTA y los controles de Ajustes, con animaciones suaves. El código fuente correspondiente está en `main`.
+> La v17 añade diagnóstico de CPU/PSS y herramientas Python offline. El APK OTA usa la ruta Kotlin; JNI permanece desactivado mientras se esperan mediciones en dispositivo.
 
 ## Interfaz
 
@@ -54,7 +55,7 @@ https://api.github.com/repos/buildgradlekts/SmoothRec/releases/latest
 - El permiso de instalación se solicita **después** de descargar y verificar. Al volver de Ajustes se lanza el instalador; «Ahora no» deja el APK cacheado.
 - Si queda un APK válido sin instalar, Inicio muestra la fila **«Actualización lista para instalar»**.
 - Solo se aceptan URL **HTTPS**, releases publicados (se ignoran borradores, prereleases y assets cuyo estado no sea `uploaded`) y assets `.apk`.
-- Se prefiere el `versionCode` explícito de las notas (por ejemplo `versionCode: 16`); si no está, se usa el tag como referencia. Se ignoran las versiones ya omitidas con «No volver a preguntar».
+- Se prefiere el `versionCode` explícito de las notas (por ejemplo `versionCode: 17`); si no está, se usa el tag como referencia. Se ignoran las versiones ya omitidas con «No volver a preguntar».
 - Antes de abrir el instalador se validan SHA-256 (`digest`, asset `.sha256` o línea `SHA-256:` de las notas), `applicationId`, `versionCode`, `minSdk` y huella del certificado de firma.
 - La instalación **nunca** es silenciosa: se confirma con el instalador oficial de Android.
 - Si GitHub no responde o devuelve un error HTTP distinto de 404, se muestra un mensaje de error; 404 significa “sin releases publicados”. Tras un error se reintenta a los 15 min; el intervalo normal de comprobación es de 6 h.
@@ -78,6 +79,7 @@ El asistente visual se muestra únicamente la primera vez, o cuando se abre expl
 - `EncoderFactory.createAndStart()`: prueba cada codificador H.264 (hardware primero, software como último recurso) hasta que uno arranca de verdad y libera el anterior si falla.
 - `AacAudioEncoder`: el EOS se reintenta hasta encolarse y se confirma; `stop()` devuelve si el hilo terminó. Si el hilo AAC no acaba a tiempo, el MP4 se descarta en vez de publicarse incompleto.
 - `Mp4Muxer`: escribe H.264 y AAC en MP4 sobre el descriptor de MediaStore; ruta estable sin copias de `ByteBuffer` y PTS monótonos por pista.
+- La codificación H.264/AAC continúa en `MediaCodec` y la captura/render continúa en las APIs gráficas Android; no se duplicaron en C++.
 - Finalización: `signalEndOfInputStream()`, drenado, `MediaMuxer.stop()/release()`, cierre del `ParcelFileDescriptor` y publicación con `IS_PENDING=0`.
 - `MediaProjection.Callback`: la revocación del consentimiento cierra la sesión activa y libera el host.
 - Servicio en primer plano tipo `mediaProjection` con notificación persistente y WakeLock con timeout.
@@ -110,6 +112,7 @@ No se escribe metadato de rotación: el encoder mantiene fijas las dimensiones d
 - Audio interno mediante `AudioPlaybackCaptureConfiguration` sobre `MediaProjection` (API 29+).
 - El formato PCM se detecta en tiempo de ejecución: se prueba estéreo a 48 kHz y se desciende a mono y/o 44,1 kHz si hace falta. Se comprueban `AudioRecord.getMinBufferSize()`, el estado real de `AudioRecord` y la existencia de un codificador AAC.
 - La mezcla de interno + micrófono aplica ganancia y limitación suave para evitar saturación; ambas fuentes comparten reloj PCM y se codifican en una sola pista AAC sincronizada con el vídeo.
+- `AudioMixer` conserva la lectura y sincronización en Kotlin. `NativeAudioMixer` ofrece una ruta JNI que procesa los arrays PCM ya llenados y no reserva buffers auxiliares en C++; el runtime JNI puede fijar o copiar los arrays. Valida las longitudes antes de acceder y libera los arrays al terminar. El mezclador nativo está **desactivado por defecto** porque todavía no se ha medido en un dispositivo SmoothRec.
 - Si una modalidad falla, se informa al usuario y se graba solo vídeo o la fuente disponible.
 - Se han probado con sondas de API reales el codificador `c2.android.aac.encoder`, 48 kHz estéreo y el muxer AAC.
 
@@ -127,9 +130,26 @@ Cambios aplicados al motor sin modificar la interfaz, el audio, las preferencias
 - Contadores primitivos y snapshots publicados como máximo dos veces por segundo. La ruta estable del muxer no copia `ByteBuffer`.
 - `ThermalMonitor` informa y puede avisar al usuario cuando el estado térmico es grave; nunca cambia resolución, bitrate ni FPS automáticamente.
 
-Los datos se escriben en `Descargas/SmoothRec-diagnostico.txt` con líneas `Telemetría:` cada 10 s y un resumen `Rendimiento:` / `Temperatura final:` al detener. Las comprobaciones de UI añaden las líneas `UI: fila de actualización comprobada en …ms (hilo=SmoothRecUpdate)` y `UI: miniaturas del lote anterior peticiones=N duplicadasEvitadas=M`. También se emite el broadcast `com.smoothrec.app.action.RECORDING_STATS` con `extra_capture_fps`, `extra_dropped_frames`, `extra_pts_gap_frames`, `extra_max_write_ms` y `extra_thermal_status`. El overlay flotante muestra únicamente FPS reales del encoder.
+Los datos se escriben en `Descargas/SmoothRec-diagnostico.txt` con líneas `Telemetría:` cada 10 s y un resumen `Rendimiento:` / `Temperatura final:` al detener. Además de FPS, frames descartados, huecos PTS, tiempos máximos de escritura y estado térmico, la línea de telemetría registra resolución, objetivo de FPS, fuente de audio, compilación/uso real del mezclador, CPU del proceso y PSS. La línea final `Mezclador:` confirma si se procesó al menos un bloque PCM mediante JNI. CPU/PSS se muestrean cada 10 s en un hilo auxiliar; el muestreo se detiene durante la pausa. `cpuProcesoPct` es porcentaje de un núcleo lógico, y `pssKb` es memoria proporcional del proceso en KiB. Las comprobaciones de UI añaden las líneas `UI: fila de actualización comprobada en …ms (hilo=SmoothRecUpdate)` y `UI: miniaturas del lote anterior peticiones=N duplicadasEvitadas=M`. También se emite el broadcast `com.smoothrec.app.action.RECORDING_STATS`, ahora con extras para CPU/PSS. El overlay flotante muestra únicamente FPS reales del encoder.
 
 **Limitación de medición:** con la marca de agua desactivada, `VirtualDisplay` escribe directamente en la Surface de MediaCodec y no hay un consumidor intermedio que cuente frames sin añadir una copia; en ese modo `captureFps` es `0` (no medido), nunca un valor estimado. Las mejoras de FPS/latencia deben compararse en dispositivo con las líneas `Telemetría:` y `Rendimiento:`; este entorno no tiene teléfono ni `adb`.
+
+### Análisis offline con Python
+
+Python 3.10+ se usa solo en el equipo de desarrollo: no forma parte del APK ni del bucle de grabación. El analizador usa únicamente la biblioteca estándar y genera un informe Markdown y, opcionalmente, las muestras normalizadas CSV:
+
+```sh
+python3 -m unittest discover -s tools/perf -p 'test_*.py'
+python3 tools/perf/analyze_smoothrec.py \
+  --input kotlin=/ruta/diagnostico-kotlin.txt \
+  --input nativo=/ruta/diagnostico-nativo.txt \
+  --report /ruta/comparacion.md \
+  --csv /ruta/muestras.csv
+```
+
+El informe resume FPS de captura (cuando se mide), FPS del encoder, descartes, huecos PTS y entregas/escrituras lentas por minuto, CPU p95, PSS p95, máximos de edad/entrega/escritura, temperatura y desfase inicial informado por el muxer. Etiqueta cambios relativos de al menos 5% como señales para revisar, no como significancia estadística. El desfase inicial de PTS no prueba sincronía audiovisual perceptual; para esa conclusión también se debe inspeccionar el MP4 y reproducirlo.
+
+Para evaluar el mezclador JNI, generar una sesión Kotlin con la compilación normal y otra con `-Psmoothrec.nativeMixer=true`, usando **audio Interno + micrófono**. Repetir y alternar las sesiones en el mismo dispositivo con resolución, FPS, bitrate, marca de agua, duración y condiciones térmicas equivalentes. Registrar también fabricante/modelo, versión Android y configuración seleccionada junto al informe. El script no puede verificar que esas condiciones sean idénticas.
 
 `DeviceCompat.kt` registra en el diagnóstico el modelo, Android/One UI, códec y FPS soportados, sin bloquear funciones por dispositivo.
 
@@ -147,14 +167,36 @@ O con el Gradle del entorno:
 gradle assembleDebug
 ```
 
+Para compilar una variante de diagnóstico que habilita la ruta JNI del mezclador:
+
+```sh
+./gradlew assembleDebug -Psmoothrec.nativeMixer=true
+```
+
+En Android/Termux aarch64, el CMake x86_64 distribuido por el SDK no se puede ejecutar. Para crear el APK de actualización con la alternativa Kotlin en ese host:
+
+```sh
+./gradlew assembleDebug --offline --no-daemon \
+  -Psmoothrec.nativeBuild=false -Psmoothrec.nativeMixer=false
+```
+
+Ese paquete no incluye `.so` nativa y la mezcla Kotlin permanece activa. En hosts Android Studio de escritorio, el build normal sigue compilando la biblioteca C++; JNI continúa optativo hasta medirlo.
+
+La compilación normal (`smoothrec.nativeMixer=false`, valor predeterminado) utiliza el mezclador Kotlin. Antes de activar JNI en una distribución hay que comparar ambas rutas en el mismo dispositivo con buffers PCM representativos y revisar CPU, duración del ciclo de mezcla, estabilidad y sincronización. El tiempo de mezcla aislado no demuestra por sí solo una mejora de FPS o autonomía.
+
 APK generado: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Estado de verificación
 
-- `assembleDebug`: correcto para la v16 (0.5.9).
-- `test`: `NO-SOURCE` (el proyecto no tiene tests automáticos).
+- `python3 -m unittest discover -s tools/perf -p 'test_*.py'`: 6 pruebas del analizador aprobadas.
+- `compileDebugKotlin` pasó con `smoothrec.nativeMixer=false` y `true`. `audio_mixer.cpp` compiló y enlazó como biblioteca arm64 Android API 23 usando CMake/Ninja de Termux y el sysroot del NDK.
+- `assembleDebug` pasó con `smoothrec.nativeBuild=false` y `smoothrec.nativeMixer=false`; el APK v17 no contiene `.so` y usa la ruta Kotlin.
+- `assembleDebug` normal no se pudo completar en este entorno: Android Gradle Plugin intenta ejecutar el CMake x86_64 del SDK, incompatible con el host Android/Termux aarch64. La compilación Gradle con C++ empaquetado queda pendiente en un host de escritorio.
+- No hay dispositivo de prueba conectado; no se midieron CPU, latencia, FPS, consumo ni sincronización A/V de la ruta JNI. Por ello continúa desactivada por defecto y no se afirman mejoras de rendimiento.
+- `test` de Android/Gradle: `NO-SOURCE`; no hay pruebas instrumentadas en el proyecto. El analizador offline tiene 6 pruebas Python.
 - `lintDebug`: sin repetir en esta ronda; históricamente 17 errores y 100 avisos preexistentes.
-- El APK v16 mide 1.740.725 bytes y su SHA-256 es `b642d6f6dfdb5cd488eb01fe186ceb52e6d3f1e2f9f23bff803c5d4c3b83eea6`; `versionCode='16'`, `versionName='0.5.9'` y `minSdk='23'` verificados con `aapt dump badging`.
+- El APK v17 mide 1.746.546 bytes y su SHA-256 es `916ac4172ba438528d7abfac78e2c12db94ae3578c67d5b7370ed4e28f9ffaf7`; `versionCode='17'`, `versionName='0.6.0'` y `minSdk='23'` verificados con `aapt dump badging`.
+- La firma v17 tiene la misma huella SHA-256 `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9` de la v16; Android permite actualizar sin desinstalar.
 - La huella del certificado debug coincide con la de las versiones anteriores: `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9`, para permitir actualización OTA sin desinstalar.
 - No hay teléfono ni `adb` en este entorno: **no se ha validado en dispositivo** la instalación OTA real, la grabación simultánea de voz y audio interno, la estabilidad a 60 FPS en juegos ni las tres grabaciones seguidas en Android 14+.
 

@@ -3,30 +3,37 @@
 Grabador de pantalla nativo desarrollado en **Kotlin** con Android SDK. Sin Compose, sin NDK, sin C++ y sin dependencias externas más allá del propio SDK y la biblioteca estándar de Kotlin.
 
 - `applicationId`: `com.smoothrec.app`
-- `versionCode 13` · `versionName 0.5.6`
+- `versionCode 14` · `versionName 0.5.7`
 - `minSdk 23` · `targetSdk 35` · `compileSdk 35` · JVM 17
-- Interfaz XML oscura y minimalista, con botón central circular, estados de grabación y ajustes.
+- Interfaz XML con superficies Liquid Glass, controles de grabación, navegación inferior flotante y ajustes en temas claro y oscuro.
 - Salida en MP4 dentro de `Movies/SmoothRec` mediante MediaStore.
 
 ## Repositorios y versiones
 
 | Repositorio | Uso | Última release |
 |---|---|---|
-| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio principal y fuente de actualizaciones OTA | **v13 · 0.5.6 · código 13** |
+| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio principal y fuente de actualizaciones OTA | **v14 · 0.5.7 · código 14** |
 | [`buildgradlekts/SmoothRec-Grabador-De-Pantalla`](https://github.com/buildgradlekts/SmoothRec-Grabador-De-Pantalla) | Repositorio histórico; mantiene la v8 | v8 · 0.5.1 · código 8 |
 
 ### Descarga actual
 
-- APK directo (v13): https://github.com/buildgradlekts/SmoothRec/releases/download/v13/smoothrec-v0.5.6-code13-universal.apk
-- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/v13
-- SHA-256: `a50cb6f7bd9b4f61973d7a21c7105b3d690e7cb0642a21173e7f650e891a9c87`
+- APK directo (v14): https://github.com/buildgradlekts/SmoothRec/releases/download/v14/smoothrec-v0.5.7-code14-universal.apk
+- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/v14
+- SHA-256: `152001f390aee2367eaf2c53d97800be1e871d51a63ac7da9483466a04f1b329`
 - Firma: certificado `Android Debug`, con la misma huella SHA-256 `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9` que las versiones anteriores, por lo que Android permite actualizar sin desinstalar.
 
 Para instalar un APK descargado fuera de Play Store, Android puede pedir autorizar **“Instalar aplicaciones desconocidas”**. No desinstales la versión anterior si quieres conservar los vídeos y las preferencias.
 
 > Nota: la v8 instalada busca actualizaciones en el repositorio histórico. Instala una vez la v9 o posterior desde el repositorio principal para que la app pase a consultar `buildgradlekts/SmoothRec`.
 
-> La v13 incluye las optimizaciones de rendimiento listadas en *Rendimiento*. El código fuente correspondiente está en `main`.
+> La v14 incorpora el rediseño Liquid Glass descrito en *Interfaz*. El código fuente correspondiente está en `main`.
+
+## Interfaz
+
+- Superficies translúcidas con bordes luminosos discretos, esquinas redondeadas y reflejos suaves en tarjetas y controles.
+- Botones de opciones con estilos diferenciados para selección y respuesta táctil ripple.
+- Barra inferior flotante con indicador de sección seleccionada; conserva las acciones y destinos existentes.
+- Variantes de cristal para los temas claro y oscuro, sin dependencias externas ni desenfoque en tiempo real para mantener compatibilidad y fluidez en Android 6.0 (API 23) y posteriores.
 
 ## Actualizaciones dentro de la app (OTA)
 
@@ -139,12 +146,11 @@ APK generado: `app/build/outputs/apk/debug/app-debug.apk`
 
 ## Estado de verificación
 
-- `assembleDebug --offline --no-daemon`: correcto tras cada uno de los últimos cambios.
+- `assembleDebug`: correcto para la v14 (0.5.7).
 - `test`: `NO-SOURCE` (el proyecto no tiene tests automáticos).
 - `lintDebug`: sin repetir en esta ronda; históricamente 17 errores y 100 avisos preexistentes.
-- El `digest` de GitHub y el hash de la release v13 coinciden (`a50cb6f7…91a9c87`).
-- La huella del certificado debug es idéntica antes y después de las optimizaciones: `17927bed…0553e9`.
-- APK de esta versión: 1.707.290 bytes, SHA-256 `a50cb6f7bd9b4f61973d7a21c7105b3d690e7cb0642a21173e7f650e891a9c87`; `versionCode='13'` y `versionName='0.5.6'` verificados con `aapt dump badging`.
+- El APK v14 mide 1.710.741 bytes y su SHA-256 es `152001f390aee2367eaf2c53d97800be1e871d51a63ac7da9483466a04f1b329`; `versionCode='14'`, `versionName='0.5.7'` y `minSdk='23'` verificados con `aapt dump badging`.
+- La huella del certificado debug coincide con la de las versiones anteriores: `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9`, para permitir actualización OTA sin desinstalar.
 - No hay teléfono ni `adb` en este entorno: **no se ha validado en dispositivo** la instalación OTA real, la grabación simultánea de voz y audio interno, la estabilidad a 60 FPS en juegos ni las tres grabaciones seguidas en Android 14+.
 
 ## Pendiente

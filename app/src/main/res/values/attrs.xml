@@ -16,4 +16,8 @@
     <attr name="srChipSelectedBg" format="color" />
     <attr name="srChipSelectedText" format="color" />
     <attr name="srDivider" format="color" />
+    <attr name="srGlassSurface" format="color" />
+    <attr name="srGlassBorder" format="color" />
+    <attr name="srGlassHighlight" format="color" />
+    <attr name="srGlassNav" format="color" />
 </resources>

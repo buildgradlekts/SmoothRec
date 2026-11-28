@@ -26,6 +26,10 @@
         <item name="srChipSelectedBg">@color/dark_accent</item>
         <item name="srChipSelectedText">@color/icon_white</item>
         <item name="srDivider">@color/dark_divider</item>
+        <item name="srGlassSurface">@color/dark_glass_surface</item>
+        <item name="srGlassBorder">@color/dark_glass_border</item>
+        <item name="srGlassHighlight">@color/dark_glass_highlight</item>
+        <item name="srGlassNav">@color/dark_glass_nav</item>
     </style>
 
     <style name="Theme.SmoothRec.Light" parent="android:style/Theme.Material.Light.NoActionBar">
@@ -52,5 +56,9 @@
         <item name="srChipSelectedBg">@color/light_accent</item>
         <item name="srChipSelectedText">@color/icon_white</item>
         <item name="srDivider">@color/light_divider</item>
+        <item name="srGlassSurface">@color/light_glass_surface</item>
+        <item name="srGlassBorder">@color/light_glass_border</item>
+        <item name="srGlassHighlight">@color/light_glass_highlight</item>
+        <item name="srGlassNav">@color/light_glass_nav</item>
     </style>
 </resources>

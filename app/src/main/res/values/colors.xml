@@ -16,6 +16,10 @@
     <color name="dark_icon_muted">#FF7B8299</color>
     <color name="dark_chip_bg">#FF1B1E2B</color>
     <color name="dark_divider">#FF242736</color>
+    <color name="dark_glass_surface">#E61A1D2A</color>
+    <color name="dark_glass_border">#40FFFFFF</color>
+    <color name="dark_glass_highlight">#1AFFFFFF</color>
+    <color name="dark_glass_nav">#F212141D</color>
 
     <!-- Light palette -->
     <color name="light_background">#FFF6F7FB</color>
@@ -32,6 +36,10 @@
     <color name="light_icon_muted">#FF7D859B</color>
     <color name="light_chip_bg">#FFF0F2F8</color>
     <color name="light_divider">#FFE5E8F0</color>
+    <color name="light_glass_surface">#E6FFFFFF</color>
+    <color name="light_glass_border">#66FFFFFF</color>
+    <color name="light_glass_highlight">#BFFFFFFF</color>
+    <color name="light_glass_nav">#F2FFFFFF</color>
 
     <!-- Shared static colors -->
     <color name="background">@color/dark_background</color>

@@ -66,6 +66,8 @@ class MainActivity : Activity(), SetupHost {
     private lateinit var navHomeLabel: TextView
     private lateinit var navRecordingsIcon: ImageView
     private lateinit var navRecordingsLabel: TextView
+    private lateinit var navHomeTab: View
+    private lateinit var navRecordingsTab: View
 
     private lateinit var statusDot: View
     private lateinit var stateLabel: TextView
@@ -198,6 +200,8 @@ class MainActivity : Activity(), SetupHost {
         navHomeLabel = findViewById(R.id.navHomeLabel)
         navRecordingsIcon = findViewById(R.id.navRecordingsIcon)
         navRecordingsLabel = findViewById(R.id.navRecordingsLabel)
+        navHomeTab = findViewById(R.id.navHomeTab)
+        navRecordingsTab = findViewById(R.id.navRecordingsTab)
 
         statusDot = findViewById(R.id.statusDot)
         stateLabel = findViewById(R.id.stateLabel)
@@ -321,12 +325,16 @@ class MainActivity : Activity(), SetupHost {
         val muted = ThemeHelper.resolveColor(this, R.attr.srIconMuted)
 
         if (tab == Tab.HOME) {
+            navHomeTab.setBackgroundResource(R.drawable.nav_tab_selected_background)
+            navRecordingsTab.setBackgroundResource(R.drawable.nav_tab_background)
             navHomeIcon.setColorFilter(accent)
             navHomeLabel.setTextColor(accent)
             navRecordingsIcon.setColorFilter(muted)
             navRecordingsLabel.setTextColor(muted)
             switchViews(show = homeView, hide = recordingsView, animate = animate)
         } else {
+            navHomeTab.setBackgroundResource(R.drawable.nav_tab_background)
+            navRecordingsTab.setBackgroundResource(R.drawable.nav_tab_selected_background)
             navHomeIcon.setColorFilter(muted)
             navHomeLabel.setTextColor(muted)
             navRecordingsIcon.setColorFilter(accent)

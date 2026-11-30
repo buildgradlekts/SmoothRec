@@ -17,8 +17,8 @@ android {
         applicationId = "com.smoothrec.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 17
-        versionName = "0.6.0"
+        versionCode = 18
+        versionName = "0.7.0"
         buildConfigField(
             "boolean",
             "NATIVE_AUDIO_MIXER_ENABLED",
@@ -62,5 +62,6 @@ kotlin {
 }
 
 dependencies {
-    // Fase 0: sin dependencias externas. Solo Android SDK + Kotlin stdlib.
+    // Media3 Transformer para exportar clips y secuencias editadas.
+    implementation("androidx.media3:media3-transformer:1.8.0")
 }

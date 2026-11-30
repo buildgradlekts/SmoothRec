@@ -58,6 +58,12 @@
             android:parentActivityName=".MainActivity" />
 
         <activity
+            android:name=".VideoEditorActivity"
+            android:exported="false"
+            android:label="Editar vídeo"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
             android:name=".updater.UpdateInstallActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize"
             android:exported="false"

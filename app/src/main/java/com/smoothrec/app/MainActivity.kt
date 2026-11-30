@@ -950,6 +950,7 @@ class MainActivity : Activity(), SetupHost {
                     meta = view.findViewById(R.id.recordingMeta),
                     date = view.findViewById(R.id.recordingDate),
                     playBtn = view.findViewById(R.id.recordingPlayBtn),
+                    editBtn = view.findViewById(R.id.recordingEditBtn),
                     shareBtn = view.findViewById(R.id.recordingShareBtn),
                     deleteBtn = view.findViewById(R.id.recordingDeleteBtn),
                     selectCheck = view.findViewById(R.id.recordingSelectCheck),
@@ -971,6 +972,7 @@ class MainActivity : Activity(), SetupHost {
             }
             val actionsVisibility = if (selectionMode) View.GONE else View.VISIBLE
             holder.playBtn.visibility = actionsVisibility
+            holder.editBtn.visibility = actionsVisibility
             holder.shareBtn.visibility = actionsVisibility
             holder.deleteBtn.visibility = actionsVisibility
             holder.name.text = item.displayName
@@ -1028,6 +1030,10 @@ class MainActivity : Activity(), SetupHost {
                 true
             }
             holder.playBtn.setOnClickListener { playRecording(item) }
+            holder.editBtn.setOnClickListener {
+                startActivity(Intent(this@MainActivity, VideoEditorActivity::class.java)
+                    .putExtra(VideoEditorActivity.EXTRA_URI, item.uri.toString()))
+            }
             holder.shareBtn.setOnClickListener { shareRecording(item) }
             holder.deleteBtn.setOnClickListener { confirmDeleteRecording(item) }
 
@@ -1051,6 +1057,7 @@ class MainActivity : Activity(), SetupHost {
         val meta: TextView,
         val date: TextView,
         val playBtn: ImageButton,
+        val editBtn: ImageButton,
         val shareBtn: ImageButton,
         val deleteBtn: ImageButton,
         val selectCheck: CheckBox,

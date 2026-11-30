@@ -1,9 +1,9 @@
 # SmoothRec — Grabador de pantalla para Android
 
-Grabador de pantalla desarrollado principalmente en **Kotlin** con Android SDK. Incluye una biblioteca C++ opcional vía Android NDK/JNI para evaluar la mezcla PCM; Kotlin continúa siendo la implementación predeterminada y alternativa. No hay dependencias externas de aplicación.
+Grabador de pantalla desarrollado principalmente en **Kotlin** con Android SDK. Incluye una biblioteca C++ opcional vía Android NDK/JNI para evaluar la mezcla PCM; Kotlin continúa siendo la implementación predeterminada y alternativa. El editor usa Jetpack Media3 Transformer; el resto usa Android SDK y Kotlin.
 
 - `applicationId`: `com.smoothrec.app`
-- `versionCode 17` · `versionName 0.6.0`
+- `versionCode 18` · `versionName 0.7.0`
 - `minSdk 23` · `targetSdk 35` · `compileSdk 35` · JVM 17
 - Android NDK `27.2.12479018` · CMake `3.22.1`; JNI opcional, desactivado por defecto.
 - Interfaz XML con superficies Liquid Glass, controles de grabación, navegación inferior flotante y ajustes en temas claro y oscuro.
@@ -13,14 +13,14 @@ Grabador de pantalla desarrollado principalmente en **Kotlin** con Android SDK. 
 
 | Repositorio | Uso | Última release |
 |---|---|---|
-| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio principal y fuente de actualizaciones OTA | **v17 · 0.6.0 · código 17** |
+| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio principal y fuente de actualizaciones OTA | **v18 · 0.7.0 · código 18** |
 | [`buildgradlekts/SmoothRec-Grabador-De-Pantalla`](https://github.com/buildgradlekts/SmoothRec-Grabador-De-Pantalla) | Repositorio histórico; mantiene la v8 | v8 · 0.5.1 · código 8 |
 
 ### Descarga actual
 
-- APK directo (v17): https://github.com/buildgradlekts/SmoothRec/releases/download/v17/app-debug.apk
-- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/v17
-- SHA-256: `916ac4172ba438528d7abfac78e2c12db94ae3578c67d5b7370ed4e28f9ffaf7`
+- APK directo (v18): https://github.com/buildgradlekts/SmoothRec/releases/download/v18/app-debug.apk
+- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/v18
+- SHA-256: `bf49518a8ae65a19948835ea47859fea99536350813d049e5afc797a78ff595e`
 - Firma: certificado `Android Debug`, con la misma huella SHA-256 `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9` que las versiones anteriores, por lo que Android permite actualizar sin desinstalar.
 
 Para instalar un APK descargado fuera de Play Store, Android puede pedir autorizar **“Instalar aplicaciones desconocidas”**. No desinstales la versión anterior si quieres conservar los vídeos y las preferencias.
@@ -28,6 +28,8 @@ Para instalar un APK descargado fuera de Play Store, Android puede pedir autoriz
 > Nota: la v8 instalada busca actualizaciones en el repositorio histórico. Instala una vez la v9 o posterior desde el repositorio principal para que la app pase a consultar `buildgradlekts/SmoothRec`.
 
 > La v17 añade diagnóstico de CPU/PSS y herramientas Python offline. El APK OTA usa la ruta Kotlin; JNI permanece desactivado mientras se esperan mediciones en dispositivo.
+
+> La v18 añade el editor integrado con vista previa, recorte por intervalo, división y exportación de segmentos, además del nuevo icono.
 
 ## Interfaz
 
@@ -37,6 +39,7 @@ Para instalar un APK descargado fuera de Play Store, Android puede pedir autoriz
 - Variantes de cristal para los temas claro y oscuro, sin dependencias externas ni desenfoque en tiempo real para mantener compatibilidad y fluidez en Android 6.0 (API 23) y posteriores.
 - Perfiles rápidos Ligero, Equilibrado y Calidad; la estimación de tamaño por hora es orientativa y se mantiene disponible el ajuste detallado.
 - Biblioteca con búsqueda, orden por fecha/tamaño/duración y selección múltiple para compartir o borrar.
+- Editor integrado con reproducción y búsqueda, recorte, división de segmentos, descarte selectivo y exportación a Movies/SmoothRec.
 - Avisos opcionales por poco espacio (menos de 1 GB) o temperatura grave; el usuario puede activar la detención segura al quedar menos de 250 MB libres. No se cambian FPS ni calidad automáticamente.
 - Mosaico opcional de Ajustes rápidos (Android 7+): abre SmoothRec; el permiso de captura del sistema sigue siendo obligatorio.
 - Diálogo OTA con superficie de cristal, acciones con ripple y transiciones de entrada, salida y cambio de estado; botones de Ajustes con respuesta táctil y selección animada.

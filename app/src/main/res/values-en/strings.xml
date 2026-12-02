@@ -149,21 +149,8 @@
     <string name="overlay_permission_hint">Required to display the floating bubble over games and other apps.</string>
     <string name="overlay_permission_granted">Floating window permission is already enabled.</string>
 
-    <string name="settings_updates">6. Check for updates</string>
+    <string name="settings_updates">6. OTA updates</string>
     <string name="update_installed_version">Installed version: v%1$s (%2$d)</string>
-    <string name="update_check">Check for updates</string>
-    <string name="update_checking">Checking…</string>
-    <string name="update_none">No new releases published yet.</string>
-    <string name="update_current">You already have the latest version.</string>
-    <string name="update_error">Could not connect to check for updates.</string>
-    <string name="update_found">New version %1$s available</string>
-    <string name="update_download_confirm_title">Update available (%1$s)</string>
-    <string name="update_download_confirm_action">Download &amp; install</string>
-    <string name="update_title">SmoothRec update %1$s</string>
-    <string name="update_tap">Tap to download and install</string>
-    <string name="update_channel">SmoothRec updates</string>
-    <string name="update_downloading">Downloading update…</string>
-    <string name="update_allow_install">Allow installing apps from SmoothRec to continue.</string>
 
     <string name="settings_credits">7. Credits</string>
     <string name="about_creator">Developed by Keiner</string>
@@ -244,8 +231,24 @@
     <string name="setup_all_ready">Everything is ready to record.</string>
     <string name="setup_screen_hint">Tap Record and accept the system permission to finish this step.</string>
     <string name="setup_permission_denied">Permission not granted. You can enable it in Settings at any time.</string>
-
-    <!-- OTA hardening -->
+    <string name="update_check">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_none">No new releases published yet.</string>
+    <string name="update_current">You already have the latest version.</string>
+    <string name="update_error">Could not connect to check for updates.</string>
+    <string name="update_found">New version %1$s available</string>
+    <string name="update_download_confirm_title">Update available (%1$s)</string>
+    <string name="update_download_confirm_action">Download &amp; install</string>
+    <string name="update_title">SmoothRec update %1$s</string>
+    <string name="update_tap">Tap to download and install</string>
+    <string name="update_channel">SmoothRec updates</string>
+    <string name="update_downloading">Downloading update…</string>
+    <string name="update_download_progress">Downloading update… %1$d%%</string>
+    <string name="update_installing">Download complete. Open the installer to update.</string>
+    <string name="update_retry">Retry</string>
+    <string name="update_download_failed_short">Could not download the APK. Check your connection.</string>
+    <string name="update_download_failed">Download error: %1$s</string>
+    <string name="update_allow_install">Allow installing apps from SmoothRec to continue.</string>
     <string name="update_no_connection">No internet connection. Check your network and try again.</string>
     <string name="update_downloading_version">Downloading %1$s…</string>
     <string name="update_download_size">%1$s of %2$s</string>
@@ -266,6 +269,7 @@
     <string name="update_cancelled">Download cancelled.</string>
     <string name="update_open_settings">Open settings</string>
     <string name="update_sheet_title">Update available</string>
+    <string name="update_sheet_versions">Installed v%1$s (%2$d) → %3$s</string>
     <string name="update_sheet_downloading">Downloading the update</string>
     <string name="update_sheet_later">Later</string>
     <string name="update_sheet_update">Update</string>

@@ -30,8 +30,8 @@ import java.util.concurrent.Executors
  * Comprobador e instalador de actualizaciones configurable y bajo consentimiento
  * explícito. Nunca descarga ni instala un APK sin confirmación del usuario.
  *
- * El servidor se configura en Ajustes y debe publicar un JSON de GitHub Releases
- * con un asset .apk. Para verificar la integridad se acepta:
+ * Consulta el endpoint oficial de GitHub Releases de SmoothRec y requiere un asset .apk.
+ * Para verificar la integridad se acepta:
  *  - el campo "digest" del asset (sha256:...),
  *  - un asset hermano ".apk.sha256" o "sha256sum.txt",
  *  - o una línea "SHA-256: <hex>" en las notas del release.
@@ -69,7 +69,6 @@ object UpdateManager {
     private const val DEFAULT_RELEASES_URL =
         "https://api.github.com/repos/buildgradlekts/SmoothRec/releases/latest"
     private const val PREFS = "smoothrec_updates"
-    private const val PREF_RELEASES_URL = "releases_url"
     private const val PREF_LAST_CHECK = "last_update_check_ms"
     private const val PREF_SKIPPED = "skipped_version"
     internal const val CHANNEL_ID = "smoothrec_updates"
@@ -91,23 +90,6 @@ object UpdateManager {
         URL(url).protocol.equals("https", ignoreCase = true)
     } catch (_: Exception) {
         false
-    }
-
-    fun getReleasesUrl(context: Context): String {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val stored = prefs.getString(PREF_RELEASES_URL, DEFAULT_RELEASES_URL) ?: DEFAULT_RELEASES_URL
-        return if (isSecureUrl(stored)) stored else DEFAULT_RELEASES_URL
-    }
-
-    /** @return false si la URL no es HTTPS (no se guarda). */
-    fun setReleasesUrl(context: Context, url: String): Boolean {
-        val clean = url.trim().ifEmpty { DEFAULT_RELEASES_URL }
-        if (!isSecureUrl(clean)) return false
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString(PREF_RELEASES_URL, clean)
-            .apply()
-        return true
     }
 
     /** Guarda la versión que el usuario eligió omitir en el aviso de actualización. */
@@ -199,7 +181,7 @@ object UpdateManager {
 
     fun checkDetailed(context: Context, onResult: (CheckResult) -> Unit) {
         val appContext = context.applicationContext
-        val releasesUrl = getReleasesUrl(appContext)
+        val releasesUrl = DEFAULT_RELEASES_URL
         executor.execute {
             val result = try {
                 if (!isOnline(appContext)) {

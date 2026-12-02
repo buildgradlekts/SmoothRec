@@ -149,21 +149,8 @@
     <string name="overlay_permission_hint">Necesario para mostrar la bolita flotante sobre videojuegos y otras apps.</string>
     <string name="overlay_permission_granted">La ventana flotante ya está activada.</string>
 
-    <string name="settings_updates">6. Buscar actualizaciones</string>
+    <string name="settings_updates">6. Actualizador OTA</string>
     <string name="update_installed_version">Versión instalada: v%1$s (%2$d)</string>
-    <string name="update_check">Comprobar actualizaciones</string>
-    <string name="update_checking">Comprobando…</string>
-    <string name="update_none">No hay versiones nuevas publicadas todavía.</string>
-    <string name="update_current">Ya tienes la última versión disponible.</string>
-    <string name="update_error">No se pudo conectar para comprobar actualizaciones.</string>
-    <string name="update_found">Nueva versión %1$s disponible</string>
-    <string name="update_download_confirm_title">Actualización disponible (%1$s)</string>
-    <string name="update_download_confirm_action">Descargar e instalar</string>
-    <string name="update_title">Actualización de SmoothRec %1$s</string>
-    <string name="update_tap">Toca para descargar e instalar</string>
-    <string name="update_channel">Actualizaciones de SmoothRec</string>
-    <string name="update_downloading">Descargando actualización…</string>
-    <string name="update_allow_install">Permite instalar aplicaciones desde SmoothRec para continuar.</string>
 
     <string name="settings_credits">7. Créditos</string>
     <string name="about_creator">Desarrollado por Keiner</string>
@@ -244,8 +231,24 @@
     <string name="setup_all_ready">Todo está listo para grabar.</string>
     <string name="setup_screen_hint">Pulsa Grabar y acepta el permiso del sistema para terminar este paso.</string>
     <string name="setup_permission_denied">Permiso no concedido. Puedes activarlo desde Ajustes cuando quieras.</string>
-
-    <!-- OTA hardening -->
+    <string name="update_check">Comprobar actualizaciones</string>
+    <string name="update_checking">Comprobando…</string>
+    <string name="update_none">No hay versiones nuevas publicadas todavía.</string>
+    <string name="update_current">Ya tienes la última versión disponible.</string>
+    <string name="update_error">No se pudo conectar para comprobar actualizaciones.</string>
+    <string name="update_found">Nueva versión %1$s disponible</string>
+    <string name="update_download_confirm_title">Actualización disponible (%1$s)</string>
+    <string name="update_download_confirm_action">Descargar e instalar</string>
+    <string name="update_title">Actualización de SmoothRec %1$s</string>
+    <string name="update_tap">Toca para descargar e instalar</string>
+    <string name="update_channel">Actualizaciones de SmoothRec</string>
+    <string name="update_downloading">Descargando actualización…</string>
+    <string name="update_download_progress">Descargando actualización… %1$d%%</string>
+    <string name="update_installing">Descarga completada. Abre el instalador para actualizar.</string>
+    <string name="update_retry">Reintentar</string>
+    <string name="update_download_failed_short">No se pudo descargar el APK. Revisa tu conexión.</string>
+    <string name="update_download_failed">Error al descargar: %1$s</string>
+    <string name="update_allow_install">Permite instalar aplicaciones desde SmoothRec para continuar.</string>
     <string name="update_no_connection">Sin conexión a internet. Revisa tu red e inténtalo de nuevo.</string>
     <string name="update_downloading_version">Descargando %1$s…</string>
     <string name="update_download_size">%1$s de %2$s</string>
@@ -266,6 +269,7 @@
     <string name="update_cancelled">Descarga cancelada.</string>
     <string name="update_open_settings">Abrir ajustes</string>
     <string name="update_sheet_title">Actualización disponible</string>
+    <string name="update_sheet_versions">Instalada v%1$s (%2$d) → %3$s</string>
     <string name="update_sheet_downloading">Descargando la actualización</string>
     <string name="update_sheet_later">Más tarde</string>
     <string name="update_sheet_update">Actualizar</string>

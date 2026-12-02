@@ -1,67 +1,56 @@
 # SmoothRec — Grabador de pantalla para Android
 
-Grabador de pantalla desarrollado principalmente en **Kotlin** con Android SDK. Incluye una biblioteca C++ opcional vía Android NDK/JNI para evaluar la mezcla PCM; Kotlin continúa siendo la implementación predeterminada y alternativa. El editor usa Jetpack Media3 Transformer; el resto usa Android SDK y Kotlin.
+Grabador de pantalla desarrollado principalmente en **Kotlin** con Android SDK. Incluye una biblioteca C++ opcional vía Android NDK/JNI para evaluar la mezcla PCM; Kotlin continúa siendo la implementación predeterminada y alternativa.
 
 - `applicationId`: `com.smoothrec.app`
-- `versionCode 18` · `versionName 0.7.0`
+- Última versión publicada: `versionCode 26` · `versionName 1.0.0-beta` (beta pública)
 - `minSdk 23` · `targetSdk 35` · `compileSdk 35` · JVM 17
 - Android NDK `27.2.12479018` · CMake `3.22.1`; JNI opcional, desactivado por defecto.
 - Interfaz XML con superficies Liquid Glass, controles de grabación, navegación inferior flotante y ajustes en temas claro y oscuro.
 - Salida en MP4 dentro de `Movies/SmoothRec` mediante MediaStore.
 
-## Repositorios y versiones
+## Repositorio y versiones
 
 | Repositorio | Uso | Última release |
 |---|---|---|
-| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio principal y fuente de actualizaciones OTA | **v18 · 0.7.0 · código 18** |
-| [`buildgradlekts/SmoothRec-Grabador-De-Pantalla`](https://github.com/buildgradlekts/SmoothRec-Grabador-De-Pantalla) | Repositorio histórico; mantiene la v8 | v8 · 0.5.1 · código 8 |
+| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio oficial y única fuente del actualizador | **1.0.0-beta · código 26** |
 
 ### Descarga actual
 
-- APK directo (v18): https://github.com/buildgradlekts/SmoothRec/releases/download/v18/app-debug.apk
-- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/v18
-- SHA-256: `bf49518a8ae65a19948835ea47859fea99536350813d049e5afc797a78ff595e`
-- Firma: certificado `Android Debug`, con la misma huella SHA-256 `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9` que las versiones anteriores, por lo que Android permite actualizar sin desinstalar.
+- APK directo (1.0.0-beta): https://github.com/buildgradlekts/SmoothRec/releases/download/1.0.0-beta/app-debug.apk
+- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/1.0.0-beta
+- SHA-256: `455ba5bbc1e0c79d9a67bc66de79f19b45d546e0bd021176ba9d3499a9db8288`
+- Firma: certificado `Android Debug`, con la huella SHA-256 `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9`, la misma que las versiones anteriores, por lo que Android permite actualizar sin desinstalar.
 
 Para instalar un APK descargado fuera de Play Store, Android puede pedir autorizar **“Instalar aplicaciones desconocidas”**. No desinstales la versión anterior si quieres conservar los vídeos y las preferencias.
 
-> Nota: la v8 instalada busca actualizaciones en el repositorio histórico. Instala una vez la v9 o posterior desde el repositorio principal para que la app pase a consultar `buildgradlekts/SmoothRec`.
-
-> La v17 añade diagnóstico de CPU/PSS y herramientas Python offline. El APK OTA usa la ruta Kotlin; JNI permanece desactivado mientras se esperan mediciones en dispositivo.
-
-> La v18 añade el editor integrado con vista previa, recorte por intervalo, división y exportación de segmentos, además del nuevo icono.
+> El build de pruebas usa la ruta Kotlin; JNI permanece desactivado mientras se esperan mediciones en dispositivo.
 
 ## Interfaz
 
 - Superficies translúcidas con bordes luminosos discretos, esquinas redondeadas y reflejos suaves en tarjetas y controles.
 - Botones de opciones con estilos diferenciados para selección y respuesta táctil ripple.
 - Barra inferior flotante con indicador de sección seleccionada; conserva las acciones y destinos existentes.
-- Variantes de cristal para los temas claro y oscuro, sin dependencias externas ni desenfoque en tiempo real para mantener compatibilidad y fluidez en Android 6.0 (API 23) y posteriores.
+- Variantes de cristal para los temas claro y oscuro, sin dependencias externas. En Android 12+ el fondo se difumina con `RenderEffect` (desenfoque real); en versiones anteriores se usan degradados suaves equivalentes. El fondo es estático y los reflejos se omiten durante la grabación para no afectar a los FPS.
 - Perfiles rápidos Ligero, Equilibrado y Calidad; la estimación de tamaño por hora es orientativa y se mantiene disponible el ajuste detallado.
 - Biblioteca con búsqueda, orden por fecha/tamaño/duración y selección múltiple para compartir o borrar.
-- Editor integrado con reproducción y búsqueda, recorte, división de segmentos, descarte selectivo y exportación a Movies/SmoothRec.
+- El editor de vídeo está en desarrollo y no está disponible en esta beta.
 - Avisos opcionales por poco espacio (menos de 1 GB) o temperatura grave; el usuario puede activar la detención segura al quedar menos de 250 MB libres. No se cambian FPS ni calidad automáticamente.
 - Mosaico opcional de Ajustes rápidos (Android 7+): abre SmoothRec; el permiso de captura del sistema sigue siendo obligatorio.
-- Diálogo OTA con superficie de cristal, acciones con ripple y transiciones de entrada, salida y cambio de estado; botones de Ajustes con respuesta táctil y selección animada.
+- Botones de Ajustes con respuesta táctil y selección animada.
 
-## Actualizaciones dentro de la app (OTA)
+## Actualizaciones OTA
 
-El actualizador está en `UpdateManager.kt` y consulta por defecto:
+SmoothRec consulta únicamente la API oficial de GitHub Releases de `buildgradlekts/SmoothRec` (`https://api.github.com/repos/buildgradlekts/SmoothRec/releases/latest`). No usa Google Play, Tiendas alternativas ni repositorios históricos.
 
-```text
-https://api.github.com/repos/buildgradlekts/SmoothRec/releases/latest
-```
+- Compara el `versionCode` publicado con el instalado; si la release no lo declara, compara la etiqueta semántica sin inventar códigos.
+- Muestra una hoja inferior Liquid Glass con versión instalada, versión nueva, tamaño, notas de la release y acciones **Actualizar / Más tarde / No volver a preguntar**.
+- La descarga es reanudable y muestra progreso animado, tamaño, cancelación y errores de conexión claros.
+- Antes de instalar exige SHA-256 publicado, nombre de paquete `com.smoothrec.app`, `versionCode` estrictamente mayor, `minSdk` compatible y la misma firma que la app instalada. Si falta el hash o algo no coincide, la instalación se detiene.
+- Solo abre el instalador oficial de Android mediante `ACTION_VIEW` y `FileProvider`; nunca instala en silencio.
+- La fila «Actualización lista para instalar» de Inicio comprueba el APK cacheado fuera del hilo principal y ofrece la instalación tras revalidarlo.
 
-- **Ajustes → Comprobar actualizaciones** muestra si no hay versiones nuevas, si ya está actualizada o el número de la nueva versión.
-- Al abrir la app aparece una **ventana inferior** con las notas del release y las opciones **Actualizar / Más tarde / No volver a preguntar**. Esta ventana sustituye al antiguo aviso por notificación.
-- La descarga se inicia al pulsar **Actualizar**: usa `HttpURLConnection` con reanudación por `Range`/`If-Range`, manejo de `416`, reintentos cortos, progreso y bytes descargados/total.
-- El permiso de instalación se solicita **después** de descargar y verificar. Al volver de Ajustes se lanza el instalador; «Ahora no» deja el APK cacheado.
-- Si queda un APK válido sin instalar, Inicio muestra la fila **«Actualización lista para instalar»**.
-- Solo se aceptan URL **HTTPS**, releases publicados (se ignoran borradores, prereleases y assets cuyo estado no sea `uploaded`) y assets `.apk`.
-- Se prefiere el `versionCode` explícito de las notas (por ejemplo `versionCode: 17`); si no está, se usa el tag como referencia. Se ignoran las versiones ya omitidas con «No volver a preguntar».
-- Antes de abrir el instalador se validan SHA-256 (`digest`, asset `.sha256` o línea `SHA-256:` de las notas), `applicationId`, `versionCode`, `minSdk` y huella del certificado de firma.
-- La instalación **nunca** es silenciosa: se confirma con el instalador oficial de Android.
-- Si GitHub no responde o devuelve un error HTTP distinto de 404, se muestra un mensaje de error; 404 significa “sin releases publicados”. Tras un error se reintenta a los 15 min; el intervalo normal de comprobación es de 6 h.
+La beta se centra en la grabación, biblioteca, ajustes y actualización OTA. El editor de vídeo no está disponible en esta versión.
 
 ## Asistente de permisos (una sola vez)
 
@@ -69,7 +58,7 @@ El asistente visual se muestra únicamente la primera vez, o cuando se abre expl
 
 - Explica audio, micrófono, captura de pantalla, notificaciones y optimización de batería con iconos y estado por paso.
 - La aceptación se guarda de forma permanente en `SharedPreferences` (`smoothrec_setup`, clave `setup_acknowledged`).
-- Ya no depende de `versionCode`, SDK, ajustes ni estado de permisos: una actualización OTA no vuelve a mostrarlo.
+- Ya no depende de `versionCode`, SDK, ajustes ni estado de permisos: actualizar la app no vuelve a mostrarlo.
 - Las instalaciones que aceptaron el aviso con el formato anterior se migran automáticamente.
 - Si el usuario revoca un permiso desde Ajustes de Android, no reaparece el recuadro: `MainActivity` solicita **solo el permiso que falta** cuando se pulsa Grabar.
 - Hay una única instancia activa del diálogo, sin duplicados entre pantallas ni componentes.
@@ -126,14 +115,14 @@ Cambios aplicados al motor sin modificar la interfaz, el audio, las preferencias
 - La ruta GL con marca de agua coalesce eventos de `SurfaceTexture`: si llegan varios frames mientras se renderiza, se conserva el más reciente y se descartan los obsoletos (`staleFramesDropped`). **No se bajan los FPS configurados.**
 - Se eliminó el `glClear` de pantalla completa porque el quad OES cubre todo el viewport; `eglSwapInterval(0)` evita esperas a vsync en la superficie del encoder.
 - `glViewport` y `glDisable(GL_BLEND)` se fijan en `initEgl()`: **2 llamadas de estado GL menos por frame**, con el mismo resultado visual.
-- La comprobación del APK cacheado (`getPackageArchiveInfo()`) se hace en el hilo del actualizador, no en `onResume`, para evitar bloqueos al volver a Inicio.
+- La comprobación del APK cacheado del actualizador se ejecuta en un hilo auxiliar y entrega el resultado al hilo principal, sin bloquear `onResume`.
 - Las miniaturas se deduplican durante el scroll: una sola decodificación por grabación, con actualización de todas las filas visibles enlazadas a ese id.
 - Los fallos de liberación de codec/Surface que antes se silenciaban ahora quedan registrados en el diagnóstico.
 - Telemetría separada y real: `captureFps` mide frames entregados por `SurfaceTexture`; `effectiveFps` mide los PTS de MediaCodec. Se registran frames obsoletos, cola máxima, edad máxima del frame, huecos de PTS, escrituras lentas y estado térmico (`PowerManager`, API 29+).
 - Contadores primitivos y snapshots publicados como máximo dos veces por segundo. La ruta estable del muxer no copia `ByteBuffer`.
 - `ThermalMonitor` informa y puede avisar al usuario cuando el estado térmico es grave; nunca cambia resolución, bitrate ni FPS automáticamente.
 
-Los datos se escriben en `Descargas/SmoothRec-diagnostico.txt` con líneas `Telemetría:` cada 10 s y un resumen `Rendimiento:` / `Temperatura final:` al detener. Además de FPS, frames descartados, huecos PTS, tiempos máximos de escritura y estado térmico, la línea de telemetría registra resolución, objetivo de FPS, fuente de audio, compilación/uso real del mezclador, CPU del proceso y PSS. La línea final `Mezclador:` confirma si se procesó al menos un bloque PCM mediante JNI. CPU/PSS se muestrean cada 10 s en un hilo auxiliar; el muestreo se detiene durante la pausa. `cpuProcesoPct` es porcentaje de un núcleo lógico, y `pssKb` es memoria proporcional del proceso en KiB. Las comprobaciones de UI añaden las líneas `UI: fila de actualización comprobada en …ms (hilo=SmoothRecUpdate)` y `UI: miniaturas del lote anterior peticiones=N duplicadasEvitadas=M`. También se emite el broadcast `com.smoothrec.app.action.RECORDING_STATS`, ahora con extras para CPU/PSS. El overlay flotante muestra únicamente FPS reales del encoder.
+Los datos se escriben en `Descargas/SmoothRec-diagnostico.txt` con líneas `Telemetría:` cada 10 s y un resumen `Rendimiento:` / `Temperatura final:` al detener. Además de FPS, frames descartados, huecos PTS, tiempos máximos de escritura y estado térmico, la línea de telemetría registra resolución, objetivo de FPS, fuente de audio, compilación/uso real del mezclador, CPU del proceso y PSS. La línea final `Mezclador:` confirma si se procesó al menos un bloque PCM mediante JNI. CPU/PSS se muestrean cada 10 s en un hilo auxiliar; el muestreo se detiene durante la pausa. `cpuProcesoPct` es porcentaje de un núcleo lógico, y `pssKb` es memoria proporcional del proceso en KiB. La comprobación de UI añade la línea `UI: miniaturas del lote anterior peticiones=N duplicadasEvitadas=M`. También se emite el broadcast `com.smoothrec.app.action.RECORDING_STATS`, ahora con extras para CPU/PSS. El overlay flotante muestra únicamente FPS reales del encoder.
 
 **Limitación de medición:** con la marca de agua desactivada, `VirtualDisplay` escribe directamente en la Surface de MediaCodec y no hay un consumidor intermedio que cuente frames sin añadir una copia; en ese modo `captureFps` es `0` (no medido), nunca un valor estimado. Las mejoras de FPS/latencia deben compararse en dispositivo con las líneas `Telemetría:` y `Rendimiento:`; este entorno no tiene teléfono ni `adb`.
 
@@ -176,7 +165,7 @@ Para compilar una variante de diagnóstico que habilita la ruta JNI del mezclado
 ./gradlew assembleDebug -Psmoothrec.nativeMixer=true
 ```
 
-En Android/Termux aarch64, el CMake x86_64 distribuido por el SDK no se puede ejecutar. Para crear el APK de actualización con la alternativa Kotlin en ese host:
+En Android/Termux aarch64, el CMake x86_64 distribuido por el SDK no se puede ejecutar. Para crear el APK de pruebas con la alternativa Kotlin en ese host:
 
 ```sh
 ./gradlew assembleDebug --offline --no-daemon \
@@ -187,29 +176,30 @@ Ese paquete no incluye `.so` nativa y la mezcla Kotlin permanece activa. En host
 
 La compilación normal (`smoothrec.nativeMixer=false`, valor predeterminado) utiliza el mezclador Kotlin. Antes de activar JNI en una distribución hay que comparar ambas rutas en el mismo dispositivo con buffers PCM representativos y revisar CPU, duración del ciclo de mezcla, estabilidad y sincronización. El tiempo de mezcla aislado no demuestra por sí solo una mejora de FPS o autonomía.
 
-APK generado: `app/build/outputs/apk/debug/app-debug.apk`
+APK generado: `app/build/outputs/apk/debug/app-debug.apk`. La beta `1.0.0-beta` (`versionCode 26`) usa la ruta Kotlin y el certificado Android Debug existente.
 
 ## Estado de verificación
 
 - `python3 -m unittest discover -s tools/perf -p 'test_*.py'`: 6 pruebas del analizador aprobadas.
 - `compileDebugKotlin` pasó con `smoothrec.nativeMixer=false` y `true`. `audio_mixer.cpp` compiló y enlazó como biblioteca arm64 Android API 23 usando CMake/Ninja de Termux y el sysroot del NDK.
-- `assembleDebug` pasó con `smoothrec.nativeBuild=false` y `smoothrec.nativeMixer=false`; el APK v17 no contiene `.so` y usa la ruta Kotlin.
+- `assembleDebug` pasó en esta ronda con `-Psmoothrec.nativeBuild=false`; el APK beta (código 26) no contiene `.so` y usa la ruta Kotlin.
 - `assembleDebug` normal no se pudo completar en este entorno: Android Gradle Plugin intenta ejecutar el CMake x86_64 del SDK, incompatible con el host Android/Termux aarch64. La compilación Gradle con C++ empaquetado queda pendiente en un host de escritorio.
 - No hay dispositivo de prueba conectado; no se midieron CPU, latencia, FPS, consumo ni sincronización A/V de la ruta JNI. Por ello continúa desactivada por defecto y no se afirman mejoras de rendimiento.
 - `test` de Android/Gradle: `NO-SOURCE`; no hay pruebas instrumentadas en el proyecto. El analizador offline tiene 6 pruebas Python.
 - `lintDebug`: sin repetir en esta ronda; históricamente 17 errores y 100 avisos preexistentes.
-- El APK v17 mide 1.746.546 bytes y su SHA-256 es `916ac4172ba438528d7abfac78e2c12db94ae3578c67d5b7370ed4e28f9ffaf7`; `versionCode='17'`, `versionName='0.6.0'` y `minSdk='23'` verificados con `aapt dump badging`.
-- La firma v17 tiene la misma huella SHA-256 `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9` de la v16; Android permite actualizar sin desinstalar.
-- La huella del certificado debug coincide con la de las versiones anteriores: `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9`, para permitir actualización OTA sin desinstalar.
-- No hay teléfono ni `adb` en este entorno: **no se ha validado en dispositivo** la instalación OTA real, la grabación simultánea de voz y audio interno, la estabilidad a 60 FPS en juegos ni las tres grabaciones seguidas en Android 14+.
+- `UpdateVersion.kt` se compiló y ejecutó fuera de Android con 21 comprobaciones (comparación semántica, `versionCode` explícito, rechazo de `#42` como código, SHA-256 y datos reales de la release v21).
+- El APK beta tiene `package='com.smoothrec.app'`, `versionCode='26'`, `versionName='1.0.0-beta'` y `minSdk='23'`, verificado con `aapt dump badging`.
+- La firma SHA-256 del APK coincide con la release pública anterior: `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9`.
+- La huella del certificado debug coincide con la de las versiones publicadas: `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9`, requisito para que el actualizador acepte el APK oficial.
+- No hay teléfono ni `adb` en este entorno: **no se ha validado en dispositivo** la descarga/instalación OTA real, el desenfoque en Android 12+, la grabación simultánea de voz y audio interno, la estabilidad a 60 FPS en juegos ni las tres grabaciones seguidas en Android 14+.
 
 ## Pendiente
 
 - Tres grabaciones seguidas con el mismo consentimiento en Android 14+, con y sin marca de agua; pausa/reanudación; giro y cambio de tamaño en modo «Una app».
-- Fallo simulado del primer encoder, cierre con AAC colgado (no publicar MP4) y OTA completa desde la versión anterior.
+- Fallo simulado del primer encoder y cierre con AAC colgado (no publicar MP4).
 - Control numérico libre de bitrate en kbps (por ahora se seleccionan perfiles: AUTO / Bajo / Medio / Alto / Ultra / Máximo).
 - Validación en dispositivo de grabaciones largas en segundo plano con las políticas de batería del fabricante, especialmente Samsung Galaxy A17 / One UI.
-- Interfaz editable para cambiar la URL del servidor OTA (el backend ya admite `setReleasesUrl`).
+- Probar en un dispositivo real el flujo OTA completo (consulta, hoja inferior, descarga, verificación SHA-256/firma y apertura del instalador) para esta beta.
 - Validación en dispositivo de perfiles rápidos y estimación, búsqueda/orden/selección múltiple, mosaico de Ajustes rápidos (API 24+) y advertencias térmicas (API 29+).
 - Simular espacio disponible inferior a 1 GB y a 250 MB: revisar aviso, detención optativa, cierre correcto del MP4 y que la opción desactivada nunca detenga la grabación.
 

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Respaldo del fondo ambiental. El fondo real es GlassBackdropView (con
+     desenfoque en Android 12+): aquí no hay círculos de luz, solo un degradado
+     diagonal y una luz cenital suave. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="?attr/srBackground"
+                android:endColor="?attr/srNavBarBackground"
+                android:startColor="?attr/srSurfaceElevated" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:endColor="#00000000"
+                android:startColor="?attr/srAccentSoft" />
+        </shape>
+    </item>
+    <item
+        android:height="280dp"
+        android:gravity="top">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="#00FFFFFF"
+                android:startColor="#12FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

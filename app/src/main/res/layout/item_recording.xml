@@ -2,15 +2,16 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:foreground="@drawable/glass_row_ripple"
     android:paddingStart="16dp"
-    android:paddingTop="6dp"
+    android:paddingTop="5dp"
     android:paddingEnd="16dp"
-    android:paddingBottom="6dp">
+    android:paddingBottom="5dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/card_background"
+        android:background="@drawable/glass_card"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:padding="12dp">
@@ -18,7 +19,8 @@
         <FrameLayout
             android:layout_width="96dp"
             android:layout_height="64dp"
-            android:background="@drawable/thumb_placeholder">
+            android:background="@drawable/thumb_placeholder"
+            android:clipToOutline="true">
 
             <ImageView
                 android:id="@+id/recordingThumb"
@@ -33,11 +35,11 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|end"
                 android:layout_margin="4dp"
-                android:background="#B3000000"
+                android:background="@drawable/badge_duration"
                 android:fontFamily="monospace"
-                android:paddingStart="5dp"
+                android:paddingStart="6dp"
                 android:paddingTop="2dp"
-                android:paddingEnd="5dp"
+                android:paddingEnd="6dp"
                 android:paddingBottom="2dp"
                 android:textColor="@color/icon_white"
                 android:textSize="10sp"
@@ -106,16 +108,6 @@
                 android:padding="7dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_play"
-                android:tint="?attr/srAccent" />
-
-            <ImageButton
-                android:id="@+id/recordingEditBtn"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:background="?android:attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Editar"
-                android:padding="7dp"
-                android:src="@drawable/ic_settings"
                 android:tint="?attr/srAccent" />
 
             <ImageButton

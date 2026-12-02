@@ -149,21 +149,8 @@
     <string name="overlay_permission_hint">गेम और अन्य ऐप्स के ऊपर फ़्लोटिंग बबल दिखाने के लिए आवश्यक।</string>
     <string name="overlay_permission_granted">फ़्लोटिंग विंडो अनुमति पहले से चालू है।</string>
 
-    <string name="settings_updates">6. अपडेट जांचें</string>
+    <string name="settings_updates">6. OTA अपडेट</string>
     <string name="update_installed_version">इंस्टॉल किया गया संस्करण: v%1$s (%2$d)</string>
-    <string name="update_check">अपडेट जांचें</string>
-    <string name="update_checking">जांच हो रही है…</string>
-    <string name="update_none">अभी तक कोई नया रिलीज़ उपलब्ध नहीं है।</string>
-    <string name="update_current">आप नवीनतम संस्करण उपयोग कर रहे हैं।</string>
-    <string name="update_error">अपडेट जांचने के लिए कनेक्ट नहीं हो सका।</string>
-    <string name="update_found">नया संस्करण %1$s उपलब्ध है</string>
-    <string name="update_download_confirm_title">अपडेट उपलब्ध (%1$s)</string>
-    <string name="update_download_confirm_action">डाउनलोड और इंस्टॉल करें</string>
-    <string name="update_title">SmoothRec अपडेट %1$s</string>
-    <string name="update_tap">डाउनलोड और इंस्टॉल करने के लिए टैप करें</string>
-    <string name="update_channel">SmoothRec अपडेट</string>
-    <string name="update_downloading">अपडेट डाउनलोड हो रहा है…</string>
-    <string name="update_allow_install">जारी रखने के लिए SmoothRec से ऐप्स इंस्टॉल करने की अनुमति दें।</string>
 
     <string name="settings_credits">7. श्रेय</string>
     <string name="about_creator">Keiner द्वारा विकसित</string>
@@ -244,8 +231,24 @@
     <string name="setup_all_ready">रिकॉर्डिंग के लिए सब कुछ तैयार है।</string>
     <string name="setup_screen_hint">रिकॉर्ड दबाएँ और इस चरण को पूरा करने के लिए सिस्टम अनुमति स्वीकार करें।</string>
     <string name="setup_permission_denied">अनुमति नहीं मिली। आप इसे सेटिंग्स से कभी भी चालू कर सकते हैं।</string>
-
-    <!-- OTA hardening -->
+    <string name="update_check">अपडेट जांचें</string>
+    <string name="update_checking">जांच हो रही है…</string>
+    <string name="update_none">अभी तक कोई नया रिलीज़ उपलब्ध नहीं है।</string>
+    <string name="update_current">आप नवीनतम संस्करण उपयोग कर रहे हैं।</string>
+    <string name="update_error">अपडेट जांचने के लिए कनेक्ट नहीं हो सका।</string>
+    <string name="update_found">नया संस्करण %1$s उपलब्ध है</string>
+    <string name="update_download_confirm_title">अपडेट उपलब्ध (%1$s)</string>
+    <string name="update_download_confirm_action">डाउनलोड और इंस्टॉल करें</string>
+    <string name="update_title">SmoothRec अपडेट %1$s</string>
+    <string name="update_tap">डाउनलोड और इंस्टॉल करने के लिए टैप करें</string>
+    <string name="update_channel">SmoothRec अपडेट</string>
+    <string name="update_downloading">अपडेट डाउनलोड हो रहा है…</string>
+    <string name="update_download_progress">अपडेट डाउनलोड हो रहा है… %1$d%%</string>
+    <string name="update_installing">डाउनलोड पूर्ण। अपडेट करने के लिए इंस्टॉलर खोलें।</string>
+    <string name="update_retry">पुनः प्रयास करें</string>
+    <string name="update_download_failed_short">APK डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें।</string>
+    <string name="update_download_failed">डाउनलोड त्रुटि: %1$s</string>
+    <string name="update_allow_install">जारी रखने के लिए SmoothRec से ऐप्स इंस्टॉल करने की अनुमति दें।</string>
     <string name="update_no_connection">इंटरनेट कनेक्शन नहीं है। नेटवर्क देखें और फिर प्रयास करें।</string>
     <string name="update_downloading_version">%1$s डाउनलोड हो रहा है…</string>
     <string name="update_download_size">%1$s में से %2$s</string>
@@ -266,6 +269,7 @@
     <string name="update_cancelled">डाउनलोड रद्द किया गया।</string>
     <string name="update_open_settings">सेटिंग्स खोलें</string>
     <string name="update_sheet_title">अपडेट उपलब्ध है</string>
+    <string name="update_sheet_versions">इंस्टॉल v%1$s (%2$d) → %3$s</string>
     <string name="update_sheet_downloading">अपडेट डाउनलोड हो रहा है</string>
     <string name="update_sheet_later">बाद में</string>
     <string name="update_sheet_update">अपडेट करें</string>

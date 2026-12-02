@@ -1,7 +1,6 @@
 package com.smoothrec.app
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -13,6 +12,7 @@ import android.view.View
 import android.view.MotionEvent
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.SeekBar
@@ -33,9 +33,12 @@ import com.smoothrec.app.recording.RecordingSettings
 import com.smoothrec.app.recording.ResolutionOption
 import com.smoothrec.app.recording.ThemeModeOption
 import com.smoothrec.app.recording.VideoQualityOption
+import com.smoothrec.app.ui.GlassBackdrop
+import com.smoothrec.app.ui.GlassReflection
 import com.smoothrec.app.ui.LocaleHelper
 import com.smoothrec.app.ui.ThemeHelper
 import com.smoothrec.app.updater.UpdateManager
+import com.smoothrec.app.updater.UpdatePromptDialog
 
 /**
  * Ajustes de SmoothRec reorganizados en el orden exacto:
@@ -47,7 +50,9 @@ class SettingsActivity : Activity() {
 
     private lateinit var settings: RecordingSettings
     private var pendingUpdate: UpdateManager.UpdateInfo? = null
+    private var updateDialog: UpdatePromptDialog? = null
     private var selectionAnimationsReady = false
+    private var updateCardReflection: GlassReflection? = null
 
     private val profileButtons: Map<RecordingProfile, Button> by lazy {
         mapOf(
@@ -145,7 +150,9 @@ class SettingsActivity : Activity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_settings)
         ThemeHelper.applySystemBars(this)
+        GlassBackdrop.install(this)
 
+        updateCardReflection = GlassReflection.attach(findViewById(R.id.updateCard), 24f)
         settings = RecordingPreferences.load(this)
         findViewById<ImageButton>(R.id.backButton).setOnClickListener { finish() }
 
@@ -162,6 +169,14 @@ class SettingsActivity : Activity() {
         refreshSelection()
         installButtonFeedback(findViewById(android.R.id.content))
     }
+
+    override fun onResume() {
+        super.onResume()
+        // Si el usuario acaba de autorizar la instalación, la hoja continúa sola.
+        updateDialog?.onHostResumed()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun bindVideoSettings() {
         profileButtons.forEach { (profile, button) ->
@@ -354,53 +369,51 @@ class SettingsActivity : Activity() {
         }
     }
 
+    /** Comprueba GitHub Releases y solo descarga/instala después de confirmar. */
     private fun bindUpdatesSection() {
         val (verName, verCode) = UpdateManager.installedVersion(this)
         findViewById<TextView>(R.id.installedVersionText).text =
             getString(R.string.update_installed_version, verName, verCode)
 
         val statusView = findViewById<TextView>(R.id.updateStatus)
-        val checkBtn = findViewById<Button>(R.id.updateCheckButton)
-        val installBtn = findViewById<Button>(R.id.updateInstallButton)
+        val checkButton = findViewById<Button>(R.id.updateCheckButton)
+        val installButton = findViewById<Button>(R.id.updateInstallButton)
 
-        checkBtn.setOnClickListener {
+        checkButton.setOnClickListener {
             pendingUpdate = null
-            installBtn.visibility = View.GONE
+            installButton.visibility = View.GONE
             statusView.visibility = View.VISIBLE
             statusView.setText(R.string.update_checking)
-            checkBtn.isEnabled = false
+            checkButton.isEnabled = false
+            checkButton.animate().cancel()
+            checkButton.animate().alpha(0.72f).setDuration(110L).start()
 
             UpdateManager.checkDetailed(this) { result ->
-                checkBtn.isEnabled = true
+                if (isFinishing || isDestroyed) return@checkDetailed
+                checkButton.isEnabled = true
+                checkButton.animate().alpha(1f).setDuration(180L).start()
                 when (result) {
-                    is UpdateManager.CheckResult.NoReleases -> {
-                        statusView.setText(R.string.update_none)
-                    }
-                    is UpdateManager.CheckResult.UpToDate -> {
-                        statusView.setText(R.string.update_current)
-                    }
-                    is UpdateManager.CheckResult.Error -> {
-                        statusView.setText(result.messageRes)
-                    }
+                    is UpdateManager.CheckResult.NoReleases -> statusView.setText(R.string.update_none)
+                    is UpdateManager.CheckResult.UpToDate -> statusView.setText(R.string.update_current)
+                    is UpdateManager.CheckResult.Error -> statusView.setText(result.messageRes)
                     is UpdateManager.CheckResult.Available -> {
                         pendingUpdate = result.info
                         statusView.text = getString(R.string.update_found, result.info.versionName)
-                        installBtn.visibility = View.VISIBLE
+                        installButton.visibility = View.VISIBLE
+                        installButton.alpha = 0f
+                        installButton.scaleY = 0.92f
+                        installButton.animate().alpha(1f).scaleY(1f).setDuration(260L)
+                            .setInterpolator(DecelerateInterpolator(1.5f)).start()
+                        updateCardReflection?.sweep(240L)
                     }
                 }
             }
         }
 
-        installBtn.setOnClickListener {
+        installButton.setOnClickListener {
             val info = pendingUpdate ?: return@setOnClickListener
-            AlertDialog.Builder(this)
-                .setTitle(getString(R.string.update_download_confirm_title, info.versionName))
-                .setMessage(info.notes)
-                .setPositiveButton(R.string.update_download_confirm_action) { _, _ ->
-                    UpdateManager.launchAuthorizedInstall(this, info)
-                }
-                .setNegativeButton(R.string.common_cancel, null)
-                .show()
+            updateDialog?.dismissQuietly()
+            updateDialog = UpdatePromptDialog(this, info).also { it.show() }
         }
     }
 
@@ -501,17 +514,19 @@ class SettingsActivity : Activity() {
         selectionAnimationsReady = true
     }
 
-    /** Brief press scale plus a subtle spring when a selected chip changes. */
+    /** Pulso físico con elevación, compresión y retorno elástico para todos los controles. */
     private fun installButtonFeedback(view: View) {
-        if (view is Button || view is ImageButton) {
+        if (view.isClickable || view is Button || view is ImageButton || view is Switch || view is SeekBar) {
             view.setOnTouchListener { touched, event ->
                 when (event.actionMasked) {
                     MotionEvent.ACTION_DOWN -> if (touched.isEnabled) {
                         touched.animate().cancel()
                         touched.animate()
-                            .scaleX(0.975f)
-                            .scaleY(0.975f)
-                            .setDuration(85L)
+                            .scaleX(0.955f)
+                            .scaleY(0.955f)
+                            .translationZ(dp(5).toFloat())
+                            .alpha(0.88f)
+                            .setDuration(95L)
                             .setInterpolator(DecelerateInterpolator())
                             .start()
                     }
@@ -520,8 +535,10 @@ class SettingsActivity : Activity() {
                         touched.animate()
                             .scaleX(1f)
                             .scaleY(1f)
-                            .setDuration(190L)
-                            .setInterpolator(DecelerateInterpolator(1.5f))
+                            .translationZ(0f)
+                            .alpha(1f)
+                            .setDuration(260L)
+                            .setInterpolator(OvershootInterpolator(0.85f))
                             .start()
                     }
                 }
@@ -537,16 +554,18 @@ class SettingsActivity : Activity() {
         button.animate().cancel()
         button.scaleX = 0.97f
         button.scaleY = 0.97f
+        button.translationZ = dp(3).toFloat()
         button.animate()
-            .scaleX(1.025f)
-            .scaleY(1.025f)
-            .setDuration(120L)
-            .setInterpolator(DecelerateInterpolator())
+            .scaleX(1.035f)
+            .scaleY(1.035f)
+            .setDuration(135L)
+            .setInterpolator(OvershootInterpolator(0.9f))
             .withEndAction {
                 button.animate()
                     .scaleX(1f)
                     .scaleY(1f)
-                    .setDuration(150L)
+                    .translationZ(0f)
+                    .setDuration(190L)
                     .setInterpolator(DecelerateInterpolator(1.5f))
                     .start()
             }

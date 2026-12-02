@@ -35,6 +35,12 @@
         <item name="srGlassBorder">@color/dark_glass_border</item>
         <item name="srGlassHighlight">@color/dark_glass_highlight</item>
         <item name="srGlassNav">@color/dark_glass_nav</item>
+        <item name="srGlassTop">@color/dark_glass_top</item>
+        <item name="srGlassEdge">@color/dark_glass_edge</item>
+        <item name="srGlassGlow">@color/dark_glass_glow</item>
+        <item name="srDotAccentRing">@color/dark_dot_accent_ring</item>
+        <item name="srDotRecordingRing">@color/dark_dot_recording_ring</item>
+        <item name="srDotPausedRing">@color/dark_dot_paused_ring</item>
     </style>
 
     <style name="Theme.SmoothRec.Light" parent="android:style/Theme.Material.Light.NoActionBar">
@@ -65,5 +71,11 @@
         <item name="srGlassBorder">@color/light_glass_border</item>
         <item name="srGlassHighlight">@color/light_glass_highlight</item>
         <item name="srGlassNav">@color/light_glass_nav</item>
+        <item name="srGlassTop">@color/light_glass_top</item>
+        <item name="srGlassEdge">@color/light_glass_edge</item>
+        <item name="srGlassGlow">@color/light_glass_glow</item>
+        <item name="srDotAccentRing">@color/light_dot_accent_ring</item>
+        <item name="srDotRecordingRing">@color/light_dot_recording_ring</item>
+        <item name="srDotPausedRing">@color/light_dot_paused_ring</item>
     </style>
 </resources>

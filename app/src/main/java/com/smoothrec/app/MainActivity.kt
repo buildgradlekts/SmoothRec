@@ -1,6 +1,7 @@
 package com.smoothrec.app
 
 import android.Manifest
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
@@ -12,6 +13,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
+import android.graphics.Typeface
 import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
@@ -26,10 +28,13 @@ import android.util.LruCache
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.BaseAdapter
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.ListView
@@ -47,6 +52,8 @@ import com.smoothrec.app.recording.RecordingPreferences
 import com.smoothrec.app.recording.ThemeModeOption
 import com.smoothrec.app.setup.SetupAssistant
 import com.smoothrec.app.setup.SetupHost
+import com.smoothrec.app.ui.GlassBackdrop
+import com.smoothrec.app.ui.GlassReflection
 import com.smoothrec.app.ui.LocaleHelper
 import com.smoothrec.app.ui.ThemeHelper
 import com.smoothrec.app.updater.UpdateManager
@@ -73,8 +80,14 @@ class MainActivity : Activity(), SetupHost {
     private lateinit var navHomeLabel: TextView
     private lateinit var navRecordingsIcon: ImageView
     private lateinit var navRecordingsLabel: TextView
+    private lateinit var bottomNav: FrameLayout
+    private lateinit var navGlassIndicator: FrameLayout
+    private lateinit var navGlassShimmer: View
     private lateinit var navHomeTab: View
     private lateinit var navRecordingsTab: View
+    private var statusReflection: GlassReflection? = null
+    private var profileReflection: GlassReflection? = null
+    private var updateRowReflection: GlassReflection? = null
 
     private lateinit var statusDot: View
     private lateinit var stateLabel: TextView
@@ -111,6 +124,8 @@ class MainActivity : Activity(), SetupHost {
     private val selectedRecordingIds = linkedSetOf<Long>()
 
     private var uiState: UiState = UiState.READY
+    private var statusPulse: ValueAnimator? = null
+    private var updateDialog: UpdatePromptDialog? = null
     private var activeTab: Tab = Tab.HOME
     private var currentSessionId: String? = null
     private var appliedThemeMode: ThemeModeOption = ThemeModeOption.AUTO
@@ -160,6 +175,7 @@ class MainActivity : Activity(), SetupHost {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         ThemeHelper.applySystemBars(this)
+        GlassBackdrop.install(this)
 
         val settings = RecordingPreferences.load(this)
         appliedThemeMode = settings.themeMode
@@ -179,12 +195,11 @@ class MainActivity : Activity(), SetupHost {
         showUpdatePromptIfNeeded()
     }
 
-    private var updateDialog: UpdatePromptDialog? = null
-
     private fun showUpdatePromptIfNeeded() {
         if (uiState == UiState.RECORDING || uiState == UiState.PAUSED) return
         UpdateManager.checkForPrompt(this) { info ->
             if (!isFinishing && !isDestroyed) {
+                updateDialog?.dismissQuietly()
                 updateDialog = UpdatePromptDialog(this, info).also { it.show() }
             }
         }
@@ -204,11 +219,27 @@ class MainActivity : Activity(), SetupHost {
         }
         findViewById<TextView>(R.id.updateReadyVersion).text =
             "${getString(R.string.app_name)} ${ready.versionName}"
-        row.visibility = View.VISIBLE
+        if (row.visibility != View.VISIBLE) {
+            row.alpha = 0f
+            row.translationY = dp(8).toFloat()
+            row.visibility = View.VISIBLE
+            row.animate().alpha(1f).translationY(0f).setDuration(260L)
+                .setInterpolator(DecelerateInterpolator(1.4f)).start()
+            if (uiState != UiState.RECORDING && uiState != UiState.PAUSED) {
+                updateRowReflection?.sweep(320L)
+            }
+        }
         row.setOnClickListener {
             if (updateDialog?.isShowing() == true) return@setOnClickListener
             updateDialog = UpdatePromptDialog(this, ready, startReady = true).also { it.show() }
         }
+    }
+
+    /** Reflejos de entrada; se omiten durante la grabación para no gastar GPU. */
+    private fun sweepGlassReflections() {
+        if (uiState == UiState.RECORDING || uiState == UiState.PAUSED) return
+        statusReflection?.sweep(140L)
+        profileReflection?.sweep(360L)
     }
 
     private fun bindViews() {
@@ -218,8 +249,14 @@ class MainActivity : Activity(), SetupHost {
         navHomeLabel = findViewById(R.id.navHomeLabel)
         navRecordingsIcon = findViewById(R.id.navRecordingsIcon)
         navRecordingsLabel = findViewById(R.id.navRecordingsLabel)
+        bottomNav = findViewById(R.id.bottomNav)
+        navGlassIndicator = findViewById(R.id.navGlassIndicator)
+        navGlassShimmer = findViewById(R.id.navGlassShimmer)
         navHomeTab = findViewById(R.id.navHomeTab)
         navRecordingsTab = findViewById(R.id.navRecordingsTab)
+        statusReflection = GlassReflection.attach(findViewById(R.id.statusPill), 22f)
+        profileReflection = GlassReflection.attach(findViewById(R.id.profileSummaryCard), 24f)
+        updateRowReflection = GlassReflection.attach(findViewById(R.id.updateReadyRow), 24f)
 
         statusDot = findViewById(R.id.statusDot)
         stateLabel = findViewById(R.id.stateLabel)
@@ -311,6 +348,7 @@ class MainActivity : Activity(), SetupHost {
         }
         updateDialog?.onHostResumed()
         refreshUpdateReadyRow()
+        sweepGlassReflections()
         SetupAssistant.maybeShow(
             this,
             allowed = uiState != UiState.RECORDING && uiState != UiState.PAUSED,
@@ -326,6 +364,9 @@ class MainActivity : Activity(), SetupHost {
 
     override fun onDestroy() {
         updateDialog?.dismissQuietly()
+        updateDialog = null
+        statusPulse?.cancel()
+        statusPulse = null
         SetupAssistant.onActivityDestroyed(this)
         ioExecutor.shutdownNow()
         thumbExecutor.shutdownNow()
@@ -348,28 +389,97 @@ class MainActivity : Activity(), SetupHost {
         )
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     private fun selectTab(tab: Tab, animate: Boolean) {
         activeTab = tab
         val accent = ThemeHelper.resolveColor(this, R.attr.srAccent)
         val muted = ThemeHelper.resolveColor(this, R.attr.srIconMuted)
 
         if (tab == Tab.HOME) {
-            navHomeTab.setBackgroundResource(R.drawable.nav_tab_selected_background)
-            navRecordingsTab.setBackgroundResource(R.drawable.nav_tab_background)
             navHomeIcon.setColorFilter(accent)
             navHomeLabel.setTextColor(accent)
             navRecordingsIcon.setColorFilter(muted)
             navRecordingsLabel.setTextColor(muted)
             switchViews(show = homeView, hide = recordingsView, animate = animate)
         } else {
-            navHomeTab.setBackgroundResource(R.drawable.nav_tab_background)
-            navRecordingsTab.setBackgroundResource(R.drawable.nav_tab_selected_background)
             navHomeIcon.setColorFilter(muted)
             navHomeLabel.setTextColor(muted)
             navRecordingsIcon.setColorFilter(accent)
             navRecordingsLabel.setTextColor(accent)
             switchViews(show = recordingsView, hide = homeView, animate = animate)
         }
+        animateGlassTab(tab, animate)
+        if (animate && tab == Tab.HOME &&
+            uiState != UiState.RECORDING && uiState != UiState.PAUSED
+        ) {
+            profileReflection?.sweep(220L)
+        }
+        navHomeLabel.typeface = if (tab == Tab.HOME) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        navRecordingsLabel.typeface = if (tab == Tab.RECORDINGS) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+        animateNavIcon(navHomeIcon, tab == Tab.HOME)
+        animateNavIcon(navRecordingsIcon, tab == Tab.RECORDINGS)
+    }
+
+    /** La lente de cristal se desliza entre Inicio y Grabaciones con rebote y un reflejo móvil. */
+    private fun animateGlassTab(tab: Tab, animate: Boolean) {
+        if (!::bottomNav.isInitialized || !::navGlassIndicator.isInitialized) return
+        if (bottomNav.width <= 0) {
+            bottomNav.post { animateGlassTab(tab, animate) }
+            return
+        }
+        val margin = dp(5)
+        val params = navGlassIndicator.layoutParams as FrameLayout.LayoutParams
+        params.width = (bottomNav.width / 2 - dp(10)).coerceAtLeast(dp(60))
+        params.height = (bottomNav.height - dp(10)).coerceAtLeast(dp(48))
+        navGlassIndicator.layoutParams = params
+        val targetX = (if (tab == Tab.HOME) margin else bottomNav.width / 2 + margin).toFloat()
+        if (!animate) {
+            navGlassIndicator.animate().cancel()
+            navGlassIndicator.translationX = targetX
+            navGlassIndicator.scaleX = 1f
+            navGlassIndicator.scaleY = 1f
+            navGlassShimmer.alpha = 0f
+            return
+        }
+
+        navGlassIndicator.animate().cancel()
+        navGlassIndicator.animate()
+            .translationX(targetX)
+            .scaleX(1.035f)
+            .scaleY(1.045f)
+            .setDuration(430L)
+            .setInterpolator(OvershootInterpolator(0.72f))
+            .withEndAction {
+                navGlassIndicator.animate().scaleX(1f).scaleY(1f)
+                    .setDuration(180L).setInterpolator(DecelerateInterpolator()).start()
+            }
+            .start()
+
+        navGlassShimmer.animate().cancel()
+        navGlassShimmer.translationX = -dp(48).toFloat()
+        navGlassShimmer.alpha = 0f
+        navGlassShimmer.animate()
+            .translationX((navGlassIndicator.width + dp(48)).toFloat())
+            .alpha(0.85f)
+            .setDuration(560L)
+            .setInterpolator(DecelerateInterpolator())
+            .withEndAction { navGlassShimmer.alpha = 0f }
+            .start()
+    }
+
+    /** Realce sutil del icono de la pestaña activa. */
+    private fun animateNavIcon(icon: ImageView, selected: Boolean) {
+        icon.animate().cancel()
+        icon.animate().scaleX(if (selected) 1.16f else 1f)
+            .scaleY(if (selected) 1.16f else 1f)
+            .setDuration(260L)
+            .setInterpolator(OvershootInterpolator(1.4f))
+            .withEndAction {
+                if (selected) icon.animate().scaleX(1.08f).scaleY(1.08f)
+                    .setDuration(120L).start()
+            }
+            .start()
     }
 
     private fun switchViews(show: View, hide: View, animate: Boolean) {
@@ -628,7 +738,7 @@ class MainActivity : Activity(), SetupHost {
                 stateLabel.setText(R.string.state_ready)
                 stateLabel.setTextColor(textPrimary)
                 stateHint.setText(R.string.hint_ready)
-                statusDot.setBackgroundResource(R.drawable.fab_background)
+                statusDot.setBackgroundResource(R.drawable.status_dot_ready)
                 recordButton.setImageResource(R.drawable.ic_record)
                 recordButton.setBackgroundResource(R.drawable.fab_background)
                 recordButton.contentDescription = getString(R.string.record_start_description)
@@ -640,7 +750,7 @@ class MainActivity : Activity(), SetupHost {
                 stateLabel.setText(R.string.state_requesting)
                 stateLabel.setTextColor(textPrimary)
                 stateHint.setText(R.string.hint_requesting)
-                statusDot.setBackgroundResource(R.drawable.fab_background)
+                statusDot.setBackgroundResource(R.drawable.status_dot_ready)
                 recordButton.setImageResource(R.drawable.ic_record)
                 recordButton.setBackgroundResource(R.drawable.fab_background)
                 homeTimer.visibility = View.GONE
@@ -651,7 +761,7 @@ class MainActivity : Activity(), SetupHost {
                 stateLabel.setText(R.string.state_session)
                 stateLabel.setTextColor(textPrimary)
                 stateHint.setText(R.string.hint_session)
-                statusDot.setBackgroundResource(R.drawable.fab_background)
+                statusDot.setBackgroundResource(R.drawable.status_dot_ready)
                 recordButton.setImageResource(R.drawable.ic_record)
                 recordButton.setBackgroundResource(R.drawable.fab_background)
                 recordButton.contentDescription = getString(R.string.action_start_recording)
@@ -665,7 +775,7 @@ class MainActivity : Activity(), SetupHost {
                 stateLabel.setText(R.string.state_recording)
                 stateLabel.setTextColor(recordingAccent)
                 stateHint.setText(R.string.hint_recording)
-                statusDot.setBackgroundResource(R.drawable.fab_background_stop)
+                statusDot.setBackgroundResource(R.drawable.status_dot_recording)
                 recordButton.setImageResource(R.drawable.ic_stop)
                 recordButton.setBackgroundResource(R.drawable.fab_background_stop)
                 recordButton.contentDescription = getString(R.string.record_stop_description)
@@ -680,7 +790,7 @@ class MainActivity : Activity(), SetupHost {
                 stateLabel.setText(R.string.state_paused)
                 stateLabel.setTextColor(pausedAccent)
                 stateHint.setText(R.string.hint_paused)
-                statusDot.setBackgroundResource(R.drawable.fab_background)
+                statusDot.setBackgroundResource(R.drawable.status_dot_paused)
                 recordButton.setImageResource(R.drawable.ic_stop)
                 recordButton.setBackgroundResource(R.drawable.fab_background_stop)
                 recordButton.contentDescription = getString(R.string.record_stop_description)
@@ -695,7 +805,7 @@ class MainActivity : Activity(), SetupHost {
                 stateLabel.setText(R.string.state_stopped)
                 stateLabel.setTextColor(textPrimary)
                 stateHint.setText(R.string.hint_stopped)
-                statusDot.setBackgroundResource(R.drawable.fab_background)
+                statusDot.setBackgroundResource(R.drawable.status_dot_ready)
                 recordButton.setImageResource(R.drawable.ic_record)
                 recordButton.setBackgroundResource(R.drawable.fab_background)
                 recordButton.contentDescription = getString(R.string.record_start_description)
@@ -708,6 +818,30 @@ class MainActivity : Activity(), SetupHost {
         recordButton.isEnabled = state != UiState.REQUESTING
         recordButton.alpha = if (state == UiState.REQUESTING) 0.6f else 1f
         recordButton.animate().scaleX(1f).scaleY(1f).setDuration(150L).start()
+        updateStatusPulse(state)
+    }
+
+    /** Pulso suave del punto de estado mientras se graba; en reposo queda fijo. */
+    private fun updateStatusPulse(state: UiState) {
+        statusPulse?.cancel()
+        statusPulse = null
+        statusDot.alpha = 1f
+        statusDot.scaleX = 1f
+        statusDot.scaleY = 1f
+        if (state != UiState.RECORDING) return
+        statusPulse = ValueAnimator.ofFloat(1f, 0.35f).apply {
+            duration = 900L
+            repeatCount = ValueAnimator.INFINITE
+            repeatMode = ValueAnimator.REVERSE
+            addUpdateListener { animator ->
+                val value = animator.animatedValue as Float
+                statusDot.alpha = value
+                val scale = 1f + (1f - value) * 0.45f
+                statusDot.scaleX = scale
+                statusDot.scaleY = scale
+            }
+            start()
+        }
     }
 
     private fun bindRecordingsControls() {
@@ -950,7 +1084,6 @@ class MainActivity : Activity(), SetupHost {
                     meta = view.findViewById(R.id.recordingMeta),
                     date = view.findViewById(R.id.recordingDate),
                     playBtn = view.findViewById(R.id.recordingPlayBtn),
-                    editBtn = view.findViewById(R.id.recordingEditBtn),
                     shareBtn = view.findViewById(R.id.recordingShareBtn),
                     deleteBtn = view.findViewById(R.id.recordingDeleteBtn),
                     selectCheck = view.findViewById(R.id.recordingSelectCheck),
@@ -972,7 +1105,6 @@ class MainActivity : Activity(), SetupHost {
             }
             val actionsVisibility = if (selectionMode) View.GONE else View.VISIBLE
             holder.playBtn.visibility = actionsVisibility
-            holder.editBtn.visibility = actionsVisibility
             holder.shareBtn.visibility = actionsVisibility
             holder.deleteBtn.visibility = actionsVisibility
             holder.name.text = item.displayName
@@ -1030,10 +1162,6 @@ class MainActivity : Activity(), SetupHost {
                 true
             }
             holder.playBtn.setOnClickListener { playRecording(item) }
-            holder.editBtn.setOnClickListener {
-                startActivity(Intent(this@MainActivity, VideoEditorActivity::class.java)
-                    .putExtra(VideoEditorActivity.EXTRA_URI, item.uri.toString()))
-            }
             holder.shareBtn.setOnClickListener { shareRecording(item) }
             holder.deleteBtn.setOnClickListener { confirmDeleteRecording(item) }
 
@@ -1057,7 +1185,6 @@ class MainActivity : Activity(), SetupHost {
         val meta: TextView,
         val date: TextView,
         val playBtn: ImageButton,
-        val editBtn: ImageButton,
         val shareBtn: ImageButton,
         val deleteBtn: ImageButton,
         val selectCheck: CheckBox,

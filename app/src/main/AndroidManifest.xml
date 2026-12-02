@@ -11,12 +11,11 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Requerido por AudioRecord: audio interno (API 29+), micrófono o mezcla. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Consulta de GitHub Releases y descarga del APK de actualización. -->
+    <!-- OTA: consulta HTTPS de GitHub Releases. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Necesario para que la app abra el instalador del sistema en Android 8+. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Comprobación REAL de conectividad antes de consultar/descargar. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Solo para delegar la instalación al instalador del sistema tras consentimiento. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- El usuario puede excluir SmoothRec de la optimización de batería desde el asistente. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <!-- Ventana flotante sobre juegos y otras aplicaciones. -->
@@ -55,12 +54,6 @@
             android:name=".SettingsActivity"
             android:exported="false"
             android:label="@string/settings_title"
-            android:parentActivityName=".MainActivity" />
-
-        <activity
-            android:name=".VideoEditorActivity"
-            android:exported="false"
-            android:label="Editar vídeo"
             android:parentActivityName=".MainActivity" />
 
         <activity

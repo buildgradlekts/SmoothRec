@@ -20,4 +20,10 @@
     <attr name="srGlassBorder" format="color" />
     <attr name="srGlassHighlight" format="color" />
     <attr name="srGlassNav" format="color" />
+    <attr name="srGlassTop" format="color" />
+    <attr name="srGlassEdge" format="color" />
+    <attr name="srGlassGlow" format="color" />
+    <attr name="srDotAccentRing" format="color" />
+    <attr name="srDotRecordingRing" format="color" />
+    <attr name="srDotPausedRing" format="color" />
 </resources>

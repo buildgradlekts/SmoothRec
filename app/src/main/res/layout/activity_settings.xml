@@ -1049,12 +1049,14 @@
 
             </LinearLayout>
 
-            <!-- 6. Buscar actualizaciones -->
+            <!-- 6. Actualizador OTA de SmoothRec -->
             <LinearLayout
+                android:id="@+id/updateCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:background="@drawable/card_background"
+                android:background="@drawable/glass_card"
+                android:elevation="3dp"
                 android:orientation="vertical"
                 android:padding="16dp">
 
@@ -1091,7 +1093,7 @@
                     android:id="@+id/updateStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="9dp"
                     android:textColor="?attr/srTextSecondary"
                     android:textSize="12sp"
                     android:visibility="gone" />
@@ -1099,8 +1101,8 @@
                 <Button
                     android:id="@+id/updateInstallButton"
                     android:layout_width="match_parent"
-                    android:layout_height="38dp"
-                    android:layout_marginTop="8dp"
+                    android:layout_height="40dp"
+                    android:layout_marginTop="9dp"
                     android:background="@drawable/chip_background_selected"
                     android:insetTop="0dp"
                     android:insetBottom="0dp"

@@ -16,10 +16,16 @@
     <color name="dark_icon_muted">#FF7B8299</color>
     <color name="dark_chip_bg">#FF1B1E2B</color>
     <color name="dark_divider">#FF242736</color>
-    <color name="dark_glass_surface">#E61A1D2A</color>
-    <color name="dark_glass_border">#40FFFFFF</color>
-    <color name="dark_glass_highlight">#1AFFFFFF</color>
-    <color name="dark_glass_nav">#F212141D</color>
+    <color name="dark_glass_surface">#A61A1D2A</color>
+    <color name="dark_glass_border">#59FFFFFF</color>
+    <color name="dark_glass_highlight">#26FFFFFF</color>
+    <color name="dark_glass_nav">#AD12141D</color>
+    <color name="dark_glass_top">#F22A2E45</color>
+    <color name="dark_glass_edge">#59FFFFFF</color>
+    <color name="dark_glass_glow">#357C5CFF</color>
+    <color name="dark_dot_accent_ring">#407C5CFF</color>
+    <color name="dark_dot_recording_ring">#4DFF5A5F</color>
+    <color name="dark_dot_paused_ring">#40FBBF24</color>
 
     <!-- Light palette -->
     <color name="light_background">#FFF6F7FB</color>
@@ -36,10 +42,16 @@
     <color name="light_icon_muted">#FF7D859B</color>
     <color name="light_chip_bg">#FFF0F2F8</color>
     <color name="light_divider">#FFE5E8F0</color>
-    <color name="light_glass_surface">#E6FFFFFF</color>
-    <color name="light_glass_border">#66FFFFFF</color>
-    <color name="light_glass_highlight">#BFFFFFFF</color>
-    <color name="light_glass_nav">#F2FFFFFF</color>
+    <color name="light_glass_surface">#CCF9FAFF</color>
+    <color name="light_glass_border">#80FFFFFF</color>
+    <color name="light_glass_highlight">#99FFFFFF</color>
+    <color name="light_glass_nav">#CCFFFFFF</color>
+    <color name="light_glass_top">#F2FFFFFF</color>
+    <color name="light_glass_edge">#FFFFFFFF</color>
+    <color name="light_glass_glow">#245E3FE8</color>
+    <color name="light_dot_accent_ring">#335E3FE8</color>
+    <color name="light_dot_recording_ring">#33E53935</color>
+    <color name="light_dot_paused_ring">#33D97706</color>
 
     <!-- Shared static colors -->
     <color name="background">@color/dark_background</color>

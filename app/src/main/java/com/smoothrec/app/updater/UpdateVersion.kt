@@ -40,13 +40,13 @@ object UpdateVersion {
      */
     fun explicitCode(vararg sources: String?): Int? {
         val patterns = listOf(
+            // Solo declaraciones explícitas: "versionCode: 21", "build = 7"…
             Regex(
-                """(?i)(?:version_?code|versioncode|code|c[oó]digo|build)\s*[:=#\-]?\s*(\d{1,10})""",
+                """(?i)(?:version_?code|versioncode|c[oó]digo\s+de\s+versi[oó]n)\s*[:=#\-]?\s*(\d{1,10})""",
             ),
-            Regex("""(?i)\(\s*(?:v|code|build)?\s*(\d{1,10})\s*\)"""),
-            Regex("""(?i)[#](\d{1,10})(?![\d.])"""),
-            Regex("""(?i)[\s_.\-](?:code|build)[\s_.\-]*(\d{1,10})(?![\d.])"""),
-            Regex("""(?i)^v(\d{1,10})$"""),
+            Regex("""(?i)\bbuild\s*[:=]\s*(\d{1,10})"""),
+            // Etiqueta que es exactamente un entero de versión: "v21".
+            Regex("""(?i)^\s*v(\d{1,10})\s*$"""),
         )
         for (source in sources) {
             if (source.isNullOrBlank()) continue

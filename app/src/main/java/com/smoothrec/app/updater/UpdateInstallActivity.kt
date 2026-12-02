@@ -20,6 +20,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import com.smoothrec.app.R
+import com.smoothrec.app.ui.GlassBackdrop
 import com.smoothrec.app.ui.LocaleHelper
 import com.smoothrec.app.ui.ThemeHelper
 import java.io.File
@@ -166,6 +167,7 @@ class UpdateInstallActivity : Activity() {
             addView(cancelButton)
         }
         setContentView(container)
+        GlassBackdrop.install(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

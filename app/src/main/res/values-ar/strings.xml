@@ -149,21 +149,8 @@
     <string name="overlay_permission_hint">مطلوب لإظهار الفقاعة العائمة فوق الألعاب والتطبيقات الأخرى.</string>
     <string name="overlay_permission_granted">إذن النافذة العائمة مفعّل بالفعل.</string>
 
-    <string name="settings_updates">6. التحقق من التحديثات</string>
+    <string name="settings_updates">6. تحديثات OTA</string>
     <string name="update_installed_version">الإصدار المثبت: v%1$s (%2$d)</string>
-    <string name="update_check">التحقق من التحديثات</string>
-    <string name="update_checking">جارٍ التحقق…</string>
-    <string name="update_none">لا توجد إصدارات جديدة منشورة بعد.</string>
-    <string name="update_current">لديك أحدث إصدار متاح.</string>
-    <string name="update_error">تعذر الاتصال للتحقق من التحديثات.</string>
-    <string name="update_found">يتوفر إصدار جديد %1$s</string>
-    <string name="update_download_confirm_title">يتوفر تحديث (%1$s)</string>
-    <string name="update_download_confirm_action">تنزيل وتثبيت</string>
-    <string name="update_title">تحديث SmoothRec %1$s</string>
-    <string name="update_tap">اضغط للتنزيل والتثبيت</string>
-    <string name="update_channel">تحديثات SmoothRec</string>
-    <string name="update_downloading">جارٍ تنزيل التحديث…</string>
-    <string name="update_allow_install">اسمح بتثبيت التطبيقات من SmoothRec للمتابعة.</string>
 
     <string name="settings_credits">7. الحقوق</string>
     <string name="about_creator">تطوير Keiner</string>
@@ -244,8 +231,24 @@
     <string name="setup_all_ready">كل شيء جاهز للتسجيل.</string>
     <string name="setup_screen_hint">اضغط تسجيل واقبل إذن النظام لإكمال هذه الخطوة.</string>
     <string name="setup_permission_denied">لم يُمنح الإذن. يمكنك تفعيله من الإعدادات لاحقًا.</string>
-
-    <!-- OTA hardening -->
+    <string name="update_check">التحقق من التحديثات</string>
+    <string name="update_checking">جارٍ التحقق…</string>
+    <string name="update_none">لا توجد إصدارات جديدة منشورة بعد.</string>
+    <string name="update_current">لديك أحدث إصدار متاح.</string>
+    <string name="update_error">تعذر الاتصال للتحقق من التحديثات.</string>
+    <string name="update_found">يتوفر إصدار جديد %1$s</string>
+    <string name="update_download_confirm_title">يتوفر تحديث (%1$s)</string>
+    <string name="update_download_confirm_action">تنزيل وتثبيت</string>
+    <string name="update_title">تحديث SmoothRec %1$s</string>
+    <string name="update_tap">اضغط للتنزيل والتثبيت</string>
+    <string name="update_channel">تحديثات SmoothRec</string>
+    <string name="update_downloading">جارٍ تنزيل التحديث…</string>
+    <string name="update_download_progress">جارٍ تنزيل التحديث… %1$d%%</string>
+    <string name="update_installing">اكتمل التنزيل. افتح المثبِّت للتحديث.</string>
+    <string name="update_retry">إعادة المحاولة</string>
+    <string name="update_download_failed_short">تعذّر تنزيل APK. تحقّق من اتصالك.</string>
+    <string name="update_download_failed">خطأ في التنزيل: %1$s</string>
+    <string name="update_allow_install">اسمح بتثبيت التطبيقات من SmoothRec للمتابعة.</string>
     <string name="update_no_connection">لا يوجد اتصال بالإنترنت. تحقق من الشبكة وحاول مرة أخرى.</string>
     <string name="update_downloading_version">جارٍ تنزيل %1$s…</string>
     <string name="update_download_size">%1$s من %2$s</string>
@@ -266,6 +269,7 @@
     <string name="update_cancelled">تم إلغاء التنزيل.</string>
     <string name="update_open_settings">فتح الإعدادات</string>
     <string name="update_sheet_title">تحديث متاح</string>
+    <string name="update_sheet_versions">المثبّتة v%1$s (%2$d) → %3$s</string>
     <string name="update_sheet_downloading">جارٍ تنزيل التحديث</string>
     <string name="update_sheet_later">لاحقًا</string>
     <string name="update_sheet_update">تحديث</string>

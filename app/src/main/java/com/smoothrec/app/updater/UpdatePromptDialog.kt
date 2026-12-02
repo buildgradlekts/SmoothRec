@@ -7,6 +7,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Build
@@ -58,7 +59,7 @@ class UpdatePromptDialog(
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             setGravity(Gravity.BOTTOM)
-            setDimAmount(0.52f)
+            setDimAmount(0.42f)
             setWindowAnimations(R.style.SmoothRecDialogWindowAnimation)
         }
         dialog.setOnDismissListener { downloader?.cancel() }
@@ -81,18 +82,40 @@ class UpdatePromptDialog(
     }
 
     private fun buildContent(): View {
+        val radius = dp(28).toFloat()
+        val corners = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
+        val base = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(blendToward(glassSurface, Color.WHITE, 0.16f), glassSurface),
+        ).apply {
+            setStroke(dp(1), glassBorder)
+            cornerRadii = corners
+        }
+        val topLight = GradientDrawable(
+            GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(blendToward(glassSurface, Color.WHITE, 0.34f), 0x00FFFFFF),
+        ).apply { cornerRadii = corners }
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(20), dp(20), dp(16))
-            background = GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(blendToward(glassSurface, Color.WHITE, 0.12f), glassSurface),
-            ).apply {
-                setStroke(dp(1), glassBorder)
-                val r = dp(28).toFloat()
-                cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f)
-            }
+            setPadding(dp(20), dp(18), dp(20), dp(16))
+            background = LayerDrawable(arrayOf(base, topLight))
         }
+
+        val rim = View(activity).apply {
+            background = GradientDrawable(
+                GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(
+                    Color.TRANSPARENT,
+                    Color.argb(0x70, Color.red(accent), Color.green(accent), Color.blue(accent)),
+                    Color.TRANSPARENT,
+                ),
+            )
+        }
+        root.addView(
+            rim,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1))
+                .apply { bottomMargin = dp(15) },
+        )
 
         val header = LinearLayout(activity).apply { gravity = Gravity.CENTER_VERTICAL }
         val icon = ImageView(activity).apply {
@@ -152,7 +175,7 @@ class UpdatePromptDialog(
         dialog.setCancelable(true)
         titleView.setText(R.string.update_sheet_title)
         val size = if (info.assetSize > 0) " · ${UpdateManager.formatBytes(info.assetSize)}" else ""
-        subtitleView.text = "${appName()} ${info.versionName}$size"
+        subtitleView.text = versionLine() + size
         actions.removeAllViews()
         val row = LinearLayout(activity).apply { gravity = Gravity.CENTER_VERTICAL }
         row.addView(textButton(R.string.update_sheet_skip) {
@@ -169,7 +192,7 @@ class UpdatePromptDialog(
     private fun showDownloading() {
         dialog.setCancelable(false)
         titleView.setText(R.string.update_sheet_downloading)
-        subtitleView.text = "${appName()} ${info.versionName}"
+        subtitleView.text = versionLine()
         actions.removeAllViews()
         val bar = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100; progress = 0; isIndeterminate = false
@@ -223,7 +246,7 @@ class UpdatePromptDialog(
     private fun showPermissionStep() {
         dialog.setCancelable(true)
         titleView.text = activity.getString(R.string.update_perm_title, appName())
-        subtitleView.text = "${appName()} ${info.versionName}"
+        subtitleView.text = versionLine()
         actions.removeAllViews()
         actions.addView(TextView(activity).apply {
             setText(R.string.update_perm_body); textSize = 15f; setTextColor(textPrimary)
@@ -253,7 +276,7 @@ class UpdatePromptDialog(
     private fun showReady() {
         dialog.setCancelable(true)
         titleView.setText(R.string.update_ready_title)
-        subtitleView.text = "${appName()} ${info.versionName}"
+        subtitleView.text = versionLine()
         actions.removeAllViews()
         val row = LinearLayout(activity).apply { gravity = Gravity.CENTER_VERTICAL }
         row.addView(View(activity), LinearLayout.LayoutParams(0, 1, 1f))
@@ -339,6 +362,12 @@ class UpdatePromptDialog(
 
     private fun appName() = activity.applicationInfo.loadLabel(activity.packageManager).toString()
 
+    /** Versión instalada → versión publicada, para que el salto sea explícito. */
+    private fun versionLine(): String {
+        val (name, code) = UpdateManager.installedVersion(activity)
+        return activity.getString(R.string.update_sheet_versions, name, code, info.versionName)
+    }
+
     private fun textButton(res: Int, onClick: () -> Unit) = TextView(activity).apply {
         setText(res); textSize = 14f; setTextColor(textPrimary)
         setPadding(dp(10), dp(12), dp(10), dp(12))
@@ -346,6 +375,7 @@ class UpdatePromptDialog(
         gravity = Gravity.CENTER
         isClickable = true
         isFocusable = true
+        installPressAnimation(this)
         setOnClickListener { onClick() }
     }
 
@@ -368,7 +398,29 @@ class UpdatePromptDialog(
         background = RippleDrawable(ColorStateList.valueOf(glassHighlight), shape, mask)
         isClickable = true
         isFocusable = true
+        installPressAnimation(this)
         setOnClickListener { onClick() }
+    }
+
+    /** Respuesta táctil elástica coherente con los controles Liquid Glass de la app. */
+    private fun installPressAnimation(view: View) {
+        view.setOnTouchListener { touched, event ->
+            when (event.actionMasked) {
+                android.view.MotionEvent.ACTION_DOWN -> {
+                    touched.animate().cancel()
+                    touched.animate().scaleX(0.96f).scaleY(0.96f).alpha(0.86f)
+                        .setDuration(85L).setInterpolator(DecelerateInterpolator()).start()
+                }
+                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                    touched.animate().cancel()
+                    touched.animate().scaleX(1f).scaleY(1f).alpha(1f)
+                        .setDuration(240L)
+                        .setInterpolator(android.view.animation.OvershootInterpolator(0.8f))
+                        .start()
+                }
+            }
+            false
+        }
     }
 
     /** Small state transition keeps progress, retry and permission steps feeling continuous. */

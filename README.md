@@ -193,15 +193,64 @@ APK generado: `app/build/outputs/apk/debug/app-debug.apk`. La beta `1.0.0-beta` 
 - La huella del certificado debug coincide con la de las versiones publicadas: `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9`, requisito para que el actualizador acepte el APK oficial.
 - No hay teléfono ni `adb` en este entorno: **no se ha validado en dispositivo** la descarga/instalación OTA real, el desenfoque en Android 12+, la grabación simultánea de voz y audio interno, la estabilidad a 60 FPS en juegos ni las tres grabaciones seguidas en Android 14+.
 
-## Pendiente
+## Pendientes
 
-- Tres grabaciones seguidas con el mismo consentimiento en Android 14+, con y sin marca de agua; pausa/reanudación; giro y cambio de tamaño en modo «Una app».
-- Fallo simulado del primer encoder y cierre con AAC colgado (no publicar MP4).
-- Control numérico libre de bitrate en kbps (por ahora se seleccionan perfiles: AUTO / Bajo / Medio / Alto / Ultra / Máximo).
-- Validación en dispositivo de grabaciones largas en segundo plano con las políticas de batería del fabricante, especialmente Samsung Galaxy A17 / One UI.
-- Probar en un dispositivo real el flujo OTA completo (consulta, hoja inferior, descarga, verificación SHA-256/firma y apertura del instalador) para esta beta.
-- Validación en dispositivo de perfiles rápidos y estimación, búsqueda/orden/selección múltiple, mosaico de Ajustes rápidos (API 24+) y advertencias térmicas (API 29+).
-- Simular espacio disponible inferior a 1 GB y a 250 MB: revisar aviso, detención optativa, cierre correcto del MP4 y que la opción desactivada nunca detenga la grabación.
+1. Estabilidad y grabación
+
+- [ ] Validar tres grabaciones consecutivas en Android 14+ reutilizando correctamente el consentimiento de MediaProjection.
+- [ ] Verificar pausa y reanudación sin corrupción del MP4.
+- [ ] Comprobar rotación y cambios de tamaño en modo «Una app».
+- [ ] Validar grabaciones prolongadas en segundo plano.
+- [ ] Comprobar estabilidad real a 60 FPS durante sesiones de juego.
+- [ ] Investigar y corregir cualquier cierre inesperado durante la grabación.
+
+2. Encoder, audio y rendimiento
+
+- [ ] Simular fallo del primer encoder y bloqueo de AAC; impedir publicar MP4 incompletos.
+- [ ] Verificar sincronización de audio interno, micrófono y modo mixto.
+- [ ] Validar funcionamiento de H.264 por hardware.
+- [ ] Evaluar el control numérico libre de bitrate en kbps.
+- [ ] Comprobar que los indicadores de FPS y DROP representen datos reales.
+
+3. HUD de monitorización
+
+- [ ] Validar FPS reales durante grabaciones y juegos.
+- [ ] Verificar CPU y RAM del proceso.
+- [ ] Comprobar temperatura disponible y diferenciar temperatura de batería y estado térmico Android.
+- [ ] Validar DROP de captura y encoder sin confundir variaciones normales de FPS con fotogramas perdidos.
+- [ ] Confirmar que el HUD no afecte al rendimiento ni a la estabilidad.
+
+4. Interfaz y estabilidad
+
+- [ ] Corregir posibles cierres al entrar, salir y volver a Ajustes.
+- [ ] Validar Liquid Glass en desplazamientos rápidos y cambios de configuración.
+- [ ] Comprobar animaciones y transiciones sin provocar fugas de memoria.
+- [ ] Verificar modo gaming inteligente y confirmar que sus funciones realmente se ejecuten.
+- [ ] Validar temas oscuro, claro y sistema, además de las traducciones.
+
+5. Compatibilidad y almacenamiento
+
+- [ ] Validar grabaciones prolongadas en Samsung Galaxy A17 / One UI.
+- [ ] Comprobar políticas de batería y restricciones de segundo plano.
+- [ ] Simular almacenamiento inferior a 1 GB y 250 MB.
+- [ ] Verificar avisos, cierre seguro del MP4 y comportamiento de la opción de detener grabación.
+
+6. Actualizaciones OTA
+
+- [ ] Probar el flujo OTA completo en un dispositivo real.
+- [ ] Verificar consulta de versiones, descarga y SHA-256.
+- [ ] Validar firma del APK y apertura del instalador.
+- [ ] Comprobar recuperación ante descargas interrumpidas.
+
+7. Distribución y publicación
+
+- [ ] Generar APK de versión estable.
+- [ ] Verificar instalación y actualización desde versiones anteriores.
+- [ ] Comprobar Google Play Protect.
+- [ ] Actualizar documentación, capturas y registro de cambios.
+- [ ] Verificar publicación y enlaces de descarga.
+
+Importante: una compilación exitosa no significa que una función esté validada. Las tareas deben marcarse como completadas únicamente después de las pruebas correspondientes en dispositivos reales.
 
 ## Acerca de SmoothRec
 

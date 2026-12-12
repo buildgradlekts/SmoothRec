@@ -132,9 +132,60 @@ cuerpo sin código explícito), sin borrar ninguna release, etiqueta ni APK hist
 
 ## 7. Estado y pruebas
 
-- Build de la rama restaurada: `gradle :app:assembleRelease -Psmoothrec.nativeBuild=false`
-- Pruebas en dispositivo: **pendientes** — este entorno no dispone de ADB ni root y
-  Android 15 bloquea el lanzamiento remoto de aplicaciones. La lista exacta figura
-  en `docs/INFORME_PRUEBAS.md`.
-- El APK de la v29 oficial (firma `17927bed…`, la misma que la instalada en el
-  teléfono) sigue publicado e intacto en la release `v1.1.1-gaming`.
+### 7.1 Build (ejecutado)
+
+```
+gradle -I <init de entorno> :app:assembleRelease -Psmoothrec.nativeBuild=false
+-> BUILD SUCCESSFUL in 9m 53s
+```
+
+El `init` de entorno solo añade `google()`/`mavenCentral()` al `buildscript` del
+proyecto: el `init.d` global de PocketDev inyecta únicamente el Maven local, y
+AGP 8.7.3 necesita dos transitivos que no están ahí
+(`error_prone_annotations:2.18.0`, `j2objc-annotations:2.8`). **No forma parte del
+proyecto versionado.**
+
+### 7.2 Artefactos publicados
+
+| Artefacto | SHA-256 | Nota |
+|---|---|---|
+| `SmoothRec-RESTORE-TEST.apk` | `b5ff4c1bc3bafdb05d5e2a296856aa45ce4f39dfa7bbc52fecb046ec163f0d93` | `applicationId com.smoothrec.app.restoretest`, code 29. **Convive con la v29**; no la sustituye |
+| `SmoothRec-1.1.1-Gaming-Code29-RESTORE.zip` | `9e651c750c7608c2cd828e8e4b2f7cef825f3bcd4afd067780b350ce194609ee` | Código fuente completo de la rama (199 entradas) + APK firmado + este informe |
+
+Publicados en la release **`test-restore-base`**, marcada como **Pre-release**
+(por tanto invisible para `/releases/latest`).
+
+### 7.3 Verificaciones ejecutadas
+
+| Comprobación | Resultado |
+|---|---|
+| Build release de la rama restaurada | ✅ BUILD SUCCESSFUL |
+| Build release de la variante paralela | ✅ BUILD SUCCESSFUL (8m 6s) |
+| `aapt2 dump badging` del APK | `com.smoothrec.app.restoretest`, versionCode **29**, versionName `1.1.1-gaming`, minSdk 23, targetSdk 35 |
+| Firma del APK | v1+v2+v3 verificadas, cert `5e1c5eef…` (clave debug local) |
+| Referencias a `liquidglass` en el DEX | **0** (en el APK restaurado y en el v29 oficial) |
+| Clases `com.smoothrec.app` | v29 = 349 · restaurado = 347 (las 2 de `GamingFormat`, nunca versionadas) |
+| Paquete `ui/` | **idéntico** al del v29 oficial (incluida `SheenDrawable`) |
+| Motor de grabación | sin reescrituras; solo clases `GamingPerformance*` ausentes y sufijos de lambdas sintéticas |
+| `/releases/latest` | ✅ sigue siendo `v1.1.1-gaming` (code 29) |
+| Simulador del actualizador v29 (regex del DEX real) | ✅ ofrece v29 a 26/28; "ya está al día" a 29/30 — **igual que antes de publicar** |
+| Release estable `v1.1.1-gaming` | ✅ intacta (2 assets, prerelease=false) |
+| Descarga real de los 3 APK/ZIP | ✅ HTTP 200 y SHA-256 idéntico al local |
+| Paquete instalado en el teléfono | ✅ `com.smoothrec.app versionCode:29` — **sin tocar** |
+
+### 7.4 Limitaciones y pruebas pendientes
+
+1. **La clave de firma oficial `17927bed…` no existe en este entorno** (solo está la
+   debug `5e1c5eef…`). Por eso el APK reconstruido **no puede instalarse encima de la
+   v29**: la app oficial de la release `v1.1.1-gaming` (firma `17927bed…`) sí, y es la
+   que debes usar para la instalación normal.
+2. **El APK de prueba usa `applicationId com.smoothrec.app.restoretest`** precisamente
+   para poder instalarse en paralelo y **no** interferir con la v29 del teléfono. Si se
+   instala, aparecerá como *SmoothRec RESTORE TEST*.
+3. **Pruebas en dispositivo pendientes** — este entorno no tiene ADB ni root y
+   Android 15 bloquea el lanzamiento remoto de apps. Queda por verificar en el
+   teléfono: arranque, Ajustes (abrir/cerrar 30 veces, scroll rápido), grabación
+   (audio interno, micrófono, MP4, sincronización A/V) y el actualizador OTA.
+4. Las 20 clases `gaming.*` y 53 cadenas `gaming_*` **no se han reconstruido**: no
+   existen en el historial git y no es posible recrearlas fielmente desde el DEX.
+   El APK restaurado es la v29 **sin** ese bloque, no una falsificación de él.

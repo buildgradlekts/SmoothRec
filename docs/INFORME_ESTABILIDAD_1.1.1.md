@@ -55,7 +55,7 @@ Causas addressed de raíz en esta implementación:
 | Prueba | Resultado |
 |---|---|
 | `gradle :app:assembleDebug -Psmoothrec.nativeBuild=false` | **BUILD SUCCESSFUL** (35 tareas) |
-| `aapt2 dump badging` del APK | versionCode 27, versionName 1.1.1-gaming, minSdk 23, target 35 |
+| `aapt2 dump badging` del APK | versionCode 30, versionName 1.1.1-gaming, minSdk 23, target 35 |
 | `python3 -m unittest discover -s tools/perf` | 6/6 OK |
 | Auditoría estática del diff (ciclo de vida, listeners, animadores, imports, recursos, API 23–35) | Sin hallazgos bloqueantes |
 | `git diff main` sobre motor de grabación | **0 archivos** de `capture/`, `encoder/`, `muxer/`, `audio/`, `cpp/`, `recording/`, `shortcut/` modificados |

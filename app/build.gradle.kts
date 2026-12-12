@@ -17,7 +17,7 @@ android {
         applicationId = "com.smoothrec.app"
         minSdk = 23
         targetSdk = 35
-        versionCode = 27
+        versionCode = 30
         versionName = "1.1.1-gaming"
         buildConfigField(
             "boolean",

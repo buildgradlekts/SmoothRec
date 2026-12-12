@@ -352,6 +352,8 @@ class MainActivity : Activity(), SetupHost {
         }
         updateDialog?.onHostResumed()
         refreshUpdateReadyRow()
+        // Comprueba GitHub cada 6 h (con reserva interna) y avisa por notificación.
+        UpdateManager.checkIfNeeded(this)
         sweepGlassReflections()
         SetupAssistant.maybeShow(
             this,

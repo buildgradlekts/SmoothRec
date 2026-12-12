@@ -1,6 +1,6 @@
 # Informe técnico — SmoothRec 1.1.1 Gaming: sistema Liquid Glass integral
 
-Rama: `1.1.1-gaming` · `versionCode 27` · `versionName 1.1.1-gaming` · paquete `com.smoothrec.app`
+Rama: `1.1.1-gaming` · `versionCode 30` · `versionName 1.1.1-gaming` · paquete `com.smoothrec.app`
 
 ## 1. Objetivo cumplido
 
@@ -76,7 +76,7 @@ Las clases legadas `ui/GlassBackdrop`, `ui/GlassBackdropView` y `ui/GlassReflect
 gradle :app:assembleDebug -Psmoothrec.nativeBuild=false
 BUILD SUCCESSFUL in 8m 9s — 35 tasks
 APK: app/build/outputs/apk/debug/app-debug.apk (1.7 MB)
-aapt2 dump badging: package='com.smoothrec.app' versionCode='27' versionName='1.1.1-gaming'
+aapt2 dump badging: package='com.smoothrec.app' versionCode='30' versionName='1.1.1-gaming'
 minSdk 23 · targetSdk 35 · compileSdk 35
 ```
 

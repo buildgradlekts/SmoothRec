@@ -92,11 +92,20 @@ object UpdateManager {
         false
     }
 
-    /** Guarda la versión que el usuario eligió omitir en el aviso de actualización. */
-    fun skipVersion(context: Context, versionName: String) {
+    /**
+     * Guarda la versión que el usuario eligió omitir en el aviso de actualización.
+     * La clave incluye el versionCode cuando el servidor lo publica: si el mismo
+     * tag se republica con un código mayor, el aviso vuelve a mostrarse.
+     */
+    fun skipVersion(context: Context, versionName: String, versionCode: Int = -1) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().putString(PREF_SKIPPED, versionName).apply()
+            .edit().putString(PREF_SKIPPED, skipKey(versionName, versionCode)).apply()
     }
+
+    internal fun skipKey(versionName: String, versionCode: Int): String =
+        if (versionCode > 0) "$versionName#$versionCode" else versionName
+
+    private fun skipKey(info: UpdateInfo): String = skipKey(info.versionName, info.versionCode)
 
     /** Consulta al abrir la app (sin el límite de 6 h) y avisa si hay que mostrar la ventana. */
     fun checkForPrompt(context: Context, onAvailable: (UpdateInfo) -> Unit) {
@@ -104,7 +113,7 @@ object UpdateManager {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         checkDetailed(context) { result ->
             if (result is CheckResult.Available && !promptShown &&
-                prefs.getString(PREF_SKIPPED, null) != result.info.versionName
+                prefs.getString(PREF_SKIPPED, null) != skipKey(result.info)
             ) {
                 promptShown = true
                 onAvailable(result.info)
@@ -173,7 +182,9 @@ object UpdateManager {
             if (result !is CheckResult.Error) {
                 prefs.edit().putLong(PREF_LAST_CHECK, System.currentTimeMillis()).apply()
             }
-            if (result is CheckResult.Available) {
+            if (result is CheckResult.Available &&
+                prefs.getString(PREF_SKIPPED, null) != skipKey(result.info)
+            ) {
                 notifyAvailable(context, result.info)
             }
         }

@@ -166,7 +166,7 @@ class UpdatePromptDialog(
         actions.removeAllViews()
         val row = LinearLayout(activity).apply { gravity = Gravity.CENTER_VERTICAL }
         row.addView(textButton(R.string.update_sheet_skip) {
-            UpdateManager.skipVersion(activity, info.versionName)
+            UpdateManager.skipVersion(activity, info.versionName, info.versionCode)
             dialog.dismiss()
         })
         row.addView(View(activity), LinearLayout.LayoutParams(0, 1, 1f))

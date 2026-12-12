@@ -1,6 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Botón del HUD flotante: óvalo translúcido con leve brillo y ripple. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="#33FFFFFF">
+    <item>
+        <layer-list>
+            <item>
+                <shape android:shape="oval">
+                    <solid android:color="#1AFFFFFF" />
+                </shape>
+            </item>
+            <item android:bottom="8dp">
+                <shape android:shape="oval">
+                    <gradient
+                        android:angle="270"
+                        android:endColor="#00FFFFFF"
+                        android:startColor="#24FFFFFF" />
+                </shape>
+            </item>
+        </layer-list>
+    </item>
     <item android:id="@android:id/mask">
         <shape android:shape="oval">
             <solid android:color="#FFFFFFFF" />

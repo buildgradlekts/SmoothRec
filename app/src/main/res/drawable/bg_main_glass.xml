@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Respaldo del fondo ambiental. El fondo real es GlassBackdropView (con
-     desenfoque en Android 12+): aquí no hay círculos de luz, solo un degradado
-     diagonal y una luz cenital suave. -->
+<!-- Respaldo estático del fondo ambiental. El fondo real es la superficie
+     backdrop del motor Liquid Glass (con desenfoque en Android 12+): aquí
+     solo hay un degradado diagonal y una luz cenital suave. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
@@ -27,7 +27,7 @@
             <gradient
                 android:angle="270"
                 android:endColor="#00FFFFFF"
-                android:startColor="#12FFFFFF" />
+                android:startColor="?attr/srGlassSheen" />
         </shape>
     </item>
 </layer-list>

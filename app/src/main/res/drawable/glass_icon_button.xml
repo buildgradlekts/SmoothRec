@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Botón circular de icono: óvalo de cristal con brillo cenital y ripple. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="?attr/srGlassHighlight">
     <item>
         <layer-list>
             <item>
                 <shape android:shape="oval">
-                    <solid android:color="?attr/srGlassSurface" />
+                    <gradient
+                        android:angle="270"
+                        android:endColor="?attr/srGlassSurface"
+                        android:startColor="?attr/srGlassSurfaceStrong" />
                     <stroke
                         android:width="1dp"
                         android:color="?attr/srGlassBorder" />
@@ -16,7 +20,7 @@
                     <gradient
                         android:angle="270"
                         android:endColor="#00FFFFFF"
-                        android:startColor="?attr/srGlassHighlight" />
+                        android:startColor="?attr/srGlassSheen" />
                 </shape>
             </item>
         </layer-list>

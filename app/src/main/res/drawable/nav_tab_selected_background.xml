@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Fondo de pestaña seleccionada (respaldo estático; la lente móvil la cubre). -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="?attr/srGlassHighlight">
     <item>
@@ -20,7 +21,7 @@
                     <gradient
                         android:angle="270"
                         android:endColor="#00FFFFFF"
-                        android:startColor="?attr/srGlassHighlight" />
+                        android:startColor="?attr/srGlassSheen" />
                     <corners android:radius="19dp" />
                 </shape>
             </item>

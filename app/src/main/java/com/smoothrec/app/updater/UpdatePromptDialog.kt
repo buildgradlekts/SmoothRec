@@ -2,20 +2,16 @@ package com.smoothrec.app.updater
 
 import android.app.Activity
 import android.app.Dialog
-import android.content.Intent
 import android.content.res.ColorStateList
+import android.content.Intent
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
-import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
 import android.view.animation.DecelerateInterpolator
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -24,6 +20,12 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.smoothrec.app.R
 import com.smoothrec.app.ui.ThemeHelper
+import com.smoothrec.app.ui.liquidglass.LiquidGlassButton
+import com.smoothrec.app.ui.liquidglass.LiquidGlassDialog
+import com.smoothrec.app.ui.liquidglass.LiquidGlassEngine
+import com.smoothrec.app.ui.liquidglass.LiquidGlassStyle
+import com.smoothrec.app.ui.liquidglass.LiquidGlassTheme
+import com.smoothrec.app.ui.liquidglass.LiquidGlassVariant
 import java.io.File
 import kotlin.math.min
 
@@ -44,25 +46,20 @@ class UpdatePromptDialog(
     private val textSecondary = ThemeHelper.resolveColor(activity, R.attr.srTextSecondary)
     private val accent = ThemeHelper.resolveColor(activity, R.attr.srAccent)
     private val selectedText = ThemeHelper.resolveColor(activity, R.attr.srChipSelectedText)
-    private val glassSurface = ThemeHelper.resolveColor(activity, R.attr.srGlassSurface)
-    private val glassBorder = ThemeHelper.resolveColor(activity, R.attr.srGlassBorder)
-    private val glassHighlight = ThemeHelper.resolveColor(activity, R.attr.srGlassHighlight)
+    private val palette = LiquidGlassTheme.palette(activity)
 
     private lateinit var titleView: TextView
     private lateinit var subtitleView: TextView
     private lateinit var actions: LinearLayout
 
     fun show() {
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
-        dialog.setContentView(buildContent())
-        dialog.window?.apply {
-            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            setGravity(Gravity.BOTTOM)
-            setDimAmount(0.42f)
-            setWindowAnimations(R.style.SmoothRecDialogWindowAnimation)
+        val content = buildContent()
+        dialog.setContentView(content)
+        LiquidGlassDialog.decorate(dialog, palette, gravity = Gravity.BOTTOM, dimAmount = 0.42f)
+        dialog.setOnDismissListener {
+            downloader?.cancel()
+            LiquidGlassDialog.release(content)
         }
-        dialog.setOnDismissListener { downloader?.cancel() }
         if (startReady) showReady() else showPrompt()
         dialog.show()
     }
@@ -82,23 +79,13 @@ class UpdatePromptDialog(
     }
 
     private fun buildContent(): View {
-        val radius = dp(28).toFloat()
-        val corners = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
-        val base = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(blendToward(glassSurface, Color.WHITE, 0.16f), glassSurface),
-        ).apply {
-            setStroke(dp(1), glassBorder)
-            cornerRadii = corners
-        }
-        val topLight = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(blendToward(glassSurface, Color.WHITE, 0.34f), 0x00FFFFFF),
-        ).apply { cornerRadii = corners }
+        // Superficie de cristal de la hoja construida por el motor central
+        // (esquinas inferiores rectas, borde iluminado y brillo cenital).
+        val glassStyle = LiquidGlassStyle.forVariant(LiquidGlassVariant.DIALOG, palette)
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(18), dp(20), dp(16))
-            background = LayerDrawable(arrayOf(base, topLight))
+            background = LiquidGlassEngine.surfaceDrawable(glassStyle, density)
         }
 
         val rim = View(activity).apply {
@@ -371,11 +358,10 @@ class UpdatePromptDialog(
     private fun textButton(res: Int, onClick: () -> Unit) = TextView(activity).apply {
         setText(res); textSize = 14f; setTextColor(textPrimary)
         setPadding(dp(10), dp(12), dp(10), dp(12))
-        background = activity.getDrawable(R.drawable.secondary_pill_background)
         gravity = Gravity.CENTER
         isClickable = true
         isFocusable = true
-        installPressAnimation(this)
+        LiquidGlassButton.styleTextButton(this, palette)
         setOnClickListener { onClick() }
     }
 
@@ -384,43 +370,14 @@ class UpdatePromptDialog(
         gravity = Gravity.CENTER
         setTypeface(typeface, android.graphics.Typeface.BOLD)
         setPadding(dp(22), dp(12), dp(22), dp(12))
-        val shape = GradientDrawable(
-            GradientDrawable.Orientation.TOP_BOTTOM,
-            intArrayOf(blendToward(accent, Color.WHITE, 0.16f), accent),
-        ).apply {
-            cornerRadius = dp(24).toFloat()
-            setStroke(dp(1), glassBorder)
-        }
-        val mask = GradientDrawable().apply {
-            setColor(Color.WHITE)
-            cornerRadius = dp(24).toFloat()
-        }
-        background = RippleDrawable(ColorStateList.valueOf(glassHighlight), shape, mask)
+        // Píldora acentuada de cristal construida por el motor.
+        val style = LiquidGlassStyle.forVariant(LiquidGlassVariant.CHIP_SELECTED, palette)
+            .copy(cornerRadiusDp = 24f, oval = false)
+        background = LiquidGlassEngine.rippleDrawable(style, density)
         isClickable = true
         isFocusable = true
-        installPressAnimation(this)
+        LiquidGlassEngine.attachPressFeedback(this)
         setOnClickListener { onClick() }
-    }
-
-    /** Respuesta táctil elástica coherente con los controles Liquid Glass de la app. */
-    private fun installPressAnimation(view: View) {
-        view.setOnTouchListener { touched, event ->
-            when (event.actionMasked) {
-                android.view.MotionEvent.ACTION_DOWN -> {
-                    touched.animate().cancel()
-                    touched.animate().scaleX(0.96f).scaleY(0.96f).alpha(0.86f)
-                        .setDuration(85L).setInterpolator(DecelerateInterpolator()).start()
-                }
-                android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
-                    touched.animate().cancel()
-                    touched.animate().scaleX(1f).scaleY(1f).alpha(1f)
-                        .setDuration(240L)
-                        .setInterpolator(android.view.animation.OvershootInterpolator(0.8f))
-                        .start()
-                }
-            }
-            false
-        }
     }
 
     /** Small state transition keeps progress, retry and permission steps feeling continuous. */
@@ -443,15 +400,6 @@ class UpdatePromptDialog(
         }
     }
 
-    private fun blendToward(color: Int, target: Int, amount: Float): Int {
-        val t = amount.coerceIn(0f, 1f)
-        return Color.argb(
-            Color.alpha(color),
-            (Color.red(color) + (Color.red(target) - Color.red(color)) * t).toInt(),
-            (Color.green(color) + (Color.green(target) - Color.green(color)) * t).toInt(),
-            (Color.blue(color) + (Color.blue(target) - Color.blue(color)) * t).toInt(),
-        )
-    }
 
     /** Quita markdown y líneas técnicas (hash, firma) de las notas del release. */
     private fun cleanNotes(raw: String): String =

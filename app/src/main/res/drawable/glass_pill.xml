@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Píldora de cristal (estado, contador): cuerpo translúcido, brillo cenital y borde. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="?attr/srGlassSurface" />
+            <gradient
+                android:angle="270"
+                android:endColor="?attr/srGlassSurface"
+                android:startColor="?attr/srGlassSurfaceStrong" />
             <stroke
                 android:width="1dp"
                 android:color="?attr/srGlassBorder" />
@@ -14,7 +18,7 @@
             <gradient
                 android:angle="270"
                 android:endColor="#00FFFFFF"
-                android:startColor="?attr/srGlassHighlight" />
+                android:startColor="?attr/srGlassSheen" />
             <corners android:radius="23dp" />
         </shape>
     </item>

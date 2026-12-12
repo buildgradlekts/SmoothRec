@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Botón de parada: óvalo de acento de grabación con brillo superior y ripple. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="#33FFFFFF">
     <item>
-        <shape android:shape="oval">
-            <solid android:color="?attr/srRecordingAccent" />
-        </shape>
+        <layer-list>
+            <item>
+                <shape android:shape="oval">
+                    <solid android:color="?attr/srRecordingAccent" />
+                </shape>
+            </item>
+            <item android:bottom="18dp">
+                <shape android:shape="oval">
+                    <gradient
+                        android:angle="270"
+                        android:endColor="#00FFFFFF"
+                        android:startColor="#2EFFFFFF" />
+                </shape>
+            </item>
+        </layer-list>
     </item>
 </ripple>

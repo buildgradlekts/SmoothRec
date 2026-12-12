@@ -1,11 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Chip seleccionado: superficie de acento con borde luminoso y brillo. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="?attr/srGlassHighlight">
+    android:color="#33FFFFFF">
     <item>
-        <shape android:shape="rectangle">
-            <gradient android:angle="270" android:startColor="?attr/srAccent" android:endColor="?attr/srChipSelectedBg" />
-            <stroke android:width="1dp" android:color="?attr/srGlassBorder" />
-            <corners android:radius="14dp" />
-        </shape>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:angle="270"
+                        android:endColor="?attr/srChipSelectedBg"
+                        android:startColor="?attr/srAccent" />
+                    <stroke
+                        android:width="1dp"
+                        android:color="?attr/srGlassEdge" />
+                    <corners android:radius="14dp" />
+                </shape>
+            </item>
+            <item android:bottom="1dp">
+                <shape android:shape="rectangle">
+                    <gradient
+                        android:angle="270"
+                        android:endColor="#00FFFFFF"
+                        android:startColor="#30FFFFFF" />
+                    <corners android:radius="13dp" />
+                </shape>
+            </item>
+        </layer-list>
     </item>
 </ripple>

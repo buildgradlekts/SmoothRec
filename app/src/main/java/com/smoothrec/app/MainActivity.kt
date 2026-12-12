@@ -56,6 +56,8 @@ import com.smoothrec.app.ui.GlassBackdrop
 import com.smoothrec.app.ui.GlassReflection
 import com.smoothrec.app.ui.LocaleHelper
 import com.smoothrec.app.ui.ThemeHelper
+import com.smoothrec.app.ui.liquidglass.LiquidGlassEngine
+import com.smoothrec.app.ui.liquidglass.LiquidGlassNavigation
 import com.smoothrec.app.updater.UpdateManager
 import com.smoothrec.app.updater.UpdatePromptDialog
 import java.util.Date
@@ -85,6 +87,7 @@ class MainActivity : Activity(), SetupHost {
     private lateinit var navGlassShimmer: View
     private lateinit var navHomeTab: View
     private lateinit var navRecordingsTab: View
+    private var glassNav: LiquidGlassNavigation? = null
     private var statusReflection: GlassReflection? = null
     private var profileReflection: GlassReflection? = null
     private var updateRowReflection: GlassReflection? = null
@@ -254,6 +257,7 @@ class MainActivity : Activity(), SetupHost {
         navGlassShimmer = findViewById(R.id.navGlassShimmer)
         navHomeTab = findViewById(R.id.navHomeTab)
         navRecordingsTab = findViewById(R.id.navRecordingsTab)
+        glassNav = LiquidGlassNavigation(bottomNav, navGlassIndicator, navGlassShimmer)
         statusReflection = GlassReflection.attach(findViewById(R.id.statusPill), 22f)
         profileReflection = GlassReflection.attach(findViewById(R.id.profileSummaryCard), 24f)
         updateRowReflection = GlassReflection.attach(findViewById(R.id.updateReadyRow), 24f)
@@ -367,6 +371,11 @@ class MainActivity : Activity(), SetupHost {
         updateDialog = null
         statusPulse?.cancel()
         statusPulse = null
+        glassNav?.release()
+        glassNav = null
+        // Libera animadores, reflejos y listeners táctiles del motor Liquid
+        // Glass para que nada siga ejecutándose con la pantalla destruida.
+        LiquidGlassEngine.release(this)
         SetupAssistant.onActivityDestroyed(this)
         ioExecutor.shutdownNow()
         thumbExecutor.shutdownNow()
@@ -409,7 +418,10 @@ class MainActivity : Activity(), SetupHost {
             navRecordingsLabel.setTextColor(accent)
             switchViews(show = recordingsView, hide = homeView, animate = animate)
         }
-        animateGlassTab(tab, animate)
+        glassNav?.select(
+            if (tab == Tab.HOME) LiquidGlassNavigation.Tab.HOME else LiquidGlassNavigation.Tab.RECORDINGS,
+            animate,
+        )
         if (animate && tab == Tab.HOME &&
             uiState != UiState.RECORDING && uiState != UiState.PAUSED
         ) {
@@ -421,53 +433,6 @@ class MainActivity : Activity(), SetupHost {
         animateNavIcon(navRecordingsIcon, tab == Tab.RECORDINGS)
     }
 
-    /** La lente de cristal se desliza entre Inicio y Grabaciones con rebote y un reflejo móvil. */
-    private fun animateGlassTab(tab: Tab, animate: Boolean) {
-        if (!::bottomNav.isInitialized || !::navGlassIndicator.isInitialized) return
-        if (bottomNav.width <= 0) {
-            bottomNav.post { animateGlassTab(tab, animate) }
-            return
-        }
-        val margin = dp(5)
-        val params = navGlassIndicator.layoutParams as FrameLayout.LayoutParams
-        params.width = (bottomNav.width / 2 - dp(10)).coerceAtLeast(dp(60))
-        params.height = (bottomNav.height - dp(10)).coerceAtLeast(dp(48))
-        navGlassIndicator.layoutParams = params
-        val targetX = (if (tab == Tab.HOME) margin else bottomNav.width / 2 + margin).toFloat()
-        if (!animate) {
-            navGlassIndicator.animate().cancel()
-            navGlassIndicator.translationX = targetX
-            navGlassIndicator.scaleX = 1f
-            navGlassIndicator.scaleY = 1f
-            navGlassShimmer.alpha = 0f
-            return
-        }
-
-        navGlassIndicator.animate().cancel()
-        navGlassIndicator.animate()
-            .translationX(targetX)
-            .scaleX(1.035f)
-            .scaleY(1.045f)
-            .setDuration(430L)
-            .setInterpolator(OvershootInterpolator(0.72f))
-            .withEndAction {
-                navGlassIndicator.animate().scaleX(1f).scaleY(1f)
-                    .setDuration(180L).setInterpolator(DecelerateInterpolator()).start()
-            }
-            .start()
-
-        navGlassShimmer.animate().cancel()
-        navGlassShimmer.translationX = -dp(48).toFloat()
-        navGlassShimmer.alpha = 0f
-        navGlassShimmer.animate()
-            .translationX((navGlassIndicator.width + dp(48)).toFloat())
-            .alpha(0.85f)
-            .setDuration(560L)
-            .setInterpolator(DecelerateInterpolator())
-            .withEndAction { navGlassShimmer.alpha = 0f }
-            .start()
-    }
-
     /** Realce sutil del icono de la pestaña activa. */
     private fun animateNavIcon(icon: ImageView, selected: Boolean) {
         icon.animate().cancel()
@@ -476,8 +441,10 @@ class MainActivity : Activity(), SetupHost {
             .setDuration(260L)
             .setInterpolator(OvershootInterpolator(1.4f))
             .withEndAction {
-                if (selected) icon.animate().scaleX(1.08f).scaleY(1.08f)
-                    .setDuration(120L).start()
+                if (selected && icon.isAttachedToWindow) {
+                    icon.animate().scaleX(1.08f).scaleY(1.08f)
+                        .setDuration(120L).start()
+                }
             }
             .start()
     }

@@ -23,6 +23,11 @@ import com.smoothrec.app.R
 import com.smoothrec.app.ui.GlassBackdrop
 import com.smoothrec.app.ui.LocaleHelper
 import com.smoothrec.app.ui.ThemeHelper
+import com.smoothrec.app.ui.liquidglass.LiquidGlassButton
+import com.smoothrec.app.ui.liquidglass.LiquidGlassEngine
+import com.smoothrec.app.ui.liquidglass.LiquidGlassStyle
+import com.smoothrec.app.ui.liquidglass.LiquidGlassTheme
+import com.smoothrec.app.ui.liquidglass.LiquidGlassVariant
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -94,8 +99,10 @@ class UpdateInstallActivity : Activity() {
     }
 
     private fun buildUi() {
-        val padding = (20 * resources.displayMetrics.density).toInt()
+        val density = resources.displayMetrics.density
+        val padding = (20 * density).toInt()
         val textColor = ThemeHelper.resolveColor(this, R.attr.srTextPrimary)
+        val palette = LiquidGlassTheme.palette(this)
 
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -104,6 +111,19 @@ class UpdateInstallActivity : Activity() {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+        }
+        // Tarjeta de cristal del motor Liquid Glass para el contenido OTA.
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(padding, padding, padding, padding)
+            val style = LiquidGlassStyle.forVariant(LiquidGlassVariant.CARD, palette)
+            background = LiquidGlassEngine.surfaceDrawable(style, density)
+            elevation = 8 * density
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
             )
         }
         statusText = TextView(this).apply {
@@ -135,6 +155,8 @@ class UpdateInstallActivity : Activity() {
         retryButton = Button(this).apply {
             text = getString(R.string.update_retry)
             visibility = ViewGroup.GONE
+            isAllCaps = false
+            LiquidGlassButton.styleActionButton(this, palette)
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -153,19 +175,28 @@ class UpdateInstallActivity : Activity() {
         }
         cancelButton = Button(this).apply {
             text = getString(R.string.common_cancel)
+            isAllCaps = false
+            setTextColor(textColor)
+            LiquidGlassEngine.apply(
+                this,
+                LiquidGlassVariant.FIELD,
+                palette,
+                pressable = true,
+            )
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             ).apply { topMargin = padding / 2 }
             setOnClickListener { cancelDownload() }
         }
-        container.apply {
+        card.apply {
             addView(statusText)
             addView(progressBar)
             addView(sizeText)
             addView(retryButton)
             addView(cancelButton)
         }
+        container.addView(card)
         setContentView(container)
         GlassBackdrop.install(this)
     }
@@ -204,6 +235,7 @@ class UpdateInstallActivity : Activity() {
             cancelled = true
             downloadThread?.interrupt()
         }
+        LiquidGlassEngine.release(this)
         hideProgressNotification()
         super.onDestroy()
     }

@@ -1,9 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Botón de acción principal: óvalo de acento con brillo superior y ripple. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="#33FFFFFF">
     <item>
-        <shape android:shape="oval">
-            <solid android:color="?attr/srAccent" />
-        </shape>
+        <layer-list>
+            <item>
+                <shape android:shape="oval">
+                    <solid android:color="?attr/srAccent" />
+                </shape>
+            </item>
+            <item android:bottom="18dp">
+                <shape android:shape="oval">
+                    <gradient
+                        android:angle="270"
+                        android:endColor="#00FFFFFF"
+                        android:startColor="#2EFFFFFF" />
+                </shape>
+            </item>
+        </layer-list>
     </item>
 </ripple>

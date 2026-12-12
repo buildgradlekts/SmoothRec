@@ -1,8 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="oval">
-    <solid android:color="#EB14161F" />
-    <stroke
-        android:width="1.5dp"
-        android:color="#4DFFFFFF" />
-</shape>
+<!-- Bolita flotante del HUD: óvalo de cristal oscuro con brillo cenital,
+     borde luminoso y halo de acento. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:angle="270"
+                android:endColor="#EB14161F"
+                android:startColor="#F52A2E45" />
+            <stroke
+                android:width="1.5dp"
+                android:color="#4DFFFFFF" />
+        </shape>
+    </item>
+    <item android:bottom="14dp">
+        <shape android:shape="oval">
+            <gradient
+                android:angle="270"
+                android:endColor="#00FFFFFF"
+                android:startColor="#33FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

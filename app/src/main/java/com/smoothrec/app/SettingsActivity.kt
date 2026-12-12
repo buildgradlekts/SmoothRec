@@ -9,10 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
-import android.view.MotionEvent
-import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
-import android.view.animation.OvershootInterpolator
 import android.widget.Button
 import android.widget.ImageButton
 import android.widget.SeekBar
@@ -37,6 +34,11 @@ import com.smoothrec.app.ui.GlassBackdrop
 import com.smoothrec.app.ui.GlassReflection
 import com.smoothrec.app.ui.LocaleHelper
 import com.smoothrec.app.ui.ThemeHelper
+import com.smoothrec.app.ui.liquidglass.LiquidGlassAnimations
+import com.smoothrec.app.ui.liquidglass.LiquidGlassButton
+import com.smoothrec.app.ui.liquidglass.LiquidGlassEngine
+import com.smoothrec.app.ui.liquidglass.LiquidGlassSwitch
+import com.smoothrec.app.ui.liquidglass.LiquidGlassTheme
 import com.smoothrec.app.updater.UpdateManager
 import com.smoothrec.app.updater.UpdatePromptDialog
 
@@ -167,7 +169,10 @@ class SettingsActivity : Activity() {
         bindCreditsSection()
 
         refreshSelection()
-        installButtonFeedback(findViewById(android.R.id.content))
+        // Respuesta táctil centralizada del motor Liquid Glass: un listener
+        // por vista (con tag), sin tocar Switch/SeekBar y liberada en onDestroy.
+        LiquidGlassButton.installPressFeedback(findViewById(android.R.id.content))
+        styleCompoundControls()
     }
 
     override fun onResume() {
@@ -176,7 +181,25 @@ class SettingsActivity : Activity() {
         updateDialog?.onHostResumed()
     }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    override fun onDestroy() {
+        // Liberación de raíz: cancela animadores, listeners de presión y
+        // reflejos antes de destruir la pantalla. Evita que quede algún
+        // callback ejecutándose tras cerrar Ajustes (fix del cierre inesperado
+        // al reabrir y deslizar rápidamente).
+        updateDialog?.dismissQuietly()
+        updateDialog = null
+        LiquidGlassEngine.release(this)
+        super.onDestroy()
+    }
+
+    /** Aplica los colores Liquid Glass a interruptores y a la barra de opacidad. */
+    private fun styleCompoundControls() {
+        val palette = LiquidGlassTheme.palette(this)
+        LiquidGlassSwitch.style(findViewById(R.id.watermarkSwitch), palette)
+        LiquidGlassSwitch.style(findViewById(R.id.safetyAlertsSwitch), palette)
+        LiquidGlassSwitch.style(findViewById(R.id.stopLowStorageSwitch), palette)
+        LiquidGlassSwitch.styleSeekBar(findViewById(R.id.bubbleOpacitySeek), palette)
+    }
 
     private fun bindVideoSettings() {
         profileButtons.forEach { (profile, button) ->
@@ -282,6 +305,7 @@ class SettingsActivity : Activity() {
         watermarkSwitch.setOnCheckedChangeListener { _, isChecked ->
             settings = settings.copy(watermarkEnabled = isChecked)
             RecordingPreferences.save(this, settings)
+            LiquidGlassSwitch.animateToggle(watermarkSwitch)
         }
     }
 
@@ -298,10 +322,12 @@ class SettingsActivity : Activity() {
                 settings = settings.copy(stopOnLowStorage = false)
                 storageSwitch.isChecked = false
             }
+            LiquidGlassSwitch.animateToggle(alertsSwitch)
             persistAndRefresh()
         }
         storageSwitch.setOnCheckedChangeListener { _, checked ->
             settings = settings.copy(stopOnLowStorage = checked)
+            LiquidGlassSwitch.animateToggle(storageSwitch)
             persistAndRefresh()
         }
     }
@@ -453,20 +479,15 @@ class SettingsActivity : Activity() {
     }
 
     private fun refreshSelection() {
-        val selectedText = ThemeHelper.resolveColor(this, R.attr.srChipSelectedText)
-        val normalText = ThemeHelper.resolveColor(this, R.attr.srTextPrimary)
+        val palette = LiquidGlassTheme.palette(this)
 
         fun <T> updateChips(map: Map<T, Button>, active: T) {
             map.forEach { (option, button) ->
                 val selected = option == active
-                val changedToSelected = selected && !button.isSelected
-                button.setBackgroundResource(
-                    if (selected) R.drawable.chip_background_selected
-                    else R.drawable.chip_background,
-                )
-                button.setTextColor(if (selected) selectedText else normalText)
-                button.isSelected = selected
-                if (selectionAnimationsReady && changedToSelected) animateSelection(button)
+                val changedToSelected = LiquidGlassButton.styleChip(button, selected, palette)
+                if (selectionAnimationsReady && changedToSelected) {
+                    LiquidGlassAnimations.selectionPop(button)
+                }
             }
         }
 
@@ -491,13 +512,10 @@ class SettingsActivity : Activity() {
         }?.key
         profileButtons.forEach { (profile, button) ->
             val selected = profile == selectedProfile
-            val changedToSelected = selected && !button.isSelected
-            button.setBackgroundResource(
-                if (selected) R.drawable.chip_background_selected else R.drawable.chip_background,
-            )
-            button.setTextColor(if (selected) selectedText else normalText)
-            button.isSelected = selected
-            if (selectionAnimationsReady && changedToSelected) animateSelection(button)
+            val changedToSelected = LiquidGlassButton.styleChip(button, selected, palette)
+            if (selectionAnimationsReady && changedToSelected) {
+                LiquidGlassAnimations.selectionPop(button)
+            }
         }
         val estimateResolution = when (settings.resolution) {
             ResolutionOption.P720 -> 1280 to 720
@@ -514,61 +532,4 @@ class SettingsActivity : Activity() {
         selectionAnimationsReady = true
     }
 
-    /** Pulso físico con elevación, compresión y retorno elástico para todos los controles. */
-    private fun installButtonFeedback(view: View) {
-        if (view.isClickable || view is Button || view is ImageButton || view is Switch || view is SeekBar) {
-            view.setOnTouchListener { touched, event ->
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> if (touched.isEnabled) {
-                        touched.animate().cancel()
-                        touched.animate()
-                            .scaleX(0.955f)
-                            .scaleY(0.955f)
-                            .translationZ(dp(5).toFloat())
-                            .alpha(0.88f)
-                            .setDuration(95L)
-                            .setInterpolator(DecelerateInterpolator())
-                            .start()
-                    }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                        touched.animate().cancel()
-                        touched.animate()
-                            .scaleX(1f)
-                            .scaleY(1f)
-                            .translationZ(0f)
-                            .alpha(1f)
-                            .setDuration(260L)
-                            .setInterpolator(OvershootInterpolator(0.85f))
-                            .start()
-                    }
-                }
-                false
-            }
-        }
-        if (view is ViewGroup) {
-            for (index in 0 until view.childCount) installButtonFeedback(view.getChildAt(index))
-        }
-    }
-
-    private fun animateSelection(button: Button) {
-        button.animate().cancel()
-        button.scaleX = 0.97f
-        button.scaleY = 0.97f
-        button.translationZ = dp(3).toFloat()
-        button.animate()
-            .scaleX(1.035f)
-            .scaleY(1.035f)
-            .setDuration(135L)
-            .setInterpolator(OvershootInterpolator(0.9f))
-            .withEndAction {
-                button.animate()
-                    .scaleX(1f)
-                    .scaleY(1f)
-                    .translationZ(0f)
-                    .setDuration(190L)
-                    .setInterpolator(DecelerateInterpolator(1.5f))
-                    .start()
-            }
-            .start()
-    }
 }

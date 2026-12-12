@@ -6,8 +6,6 @@ import android.app.Dialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.net.Uri
@@ -17,6 +15,7 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.ImageView
@@ -28,6 +27,10 @@ import com.smoothrec.app.MainActivity
 import com.smoothrec.app.R
 import com.smoothrec.app.SettingsActivity
 import com.smoothrec.app.ui.ThemeHelper
+import com.smoothrec.app.ui.liquidglass.LiquidGlassButton
+import com.smoothrec.app.ui.liquidglass.LiquidGlassDialog
+import com.smoothrec.app.ui.liquidglass.LiquidGlassEngine
+import com.smoothrec.app.ui.liquidglass.LiquidGlassTheme
 
 /** Host opcional: permite que el asistente abra el consentimiento de MediaProjection. */
 interface SetupHost {
@@ -85,12 +88,16 @@ class SetupAssistant private constructor(private val activity: Activity) {
     private lateinit var progressBar: ProgressBar
     private lateinit var progressLabel: TextView
     private lateinit var stepsContainer: LinearLayout
+    private var dialogView: View? = null
 
     private fun buildDialog() {
         val view = LayoutInflater.from(activity).inflate(R.layout.dialog_setup_assistant, null)
+        dialogView = view
         progressBar = view.findViewById(R.id.setupProgressBar)
         progressLabel = view.findViewById(R.id.setupProgressLabel)
         stepsContainer = view.findViewById(R.id.setupStepsContainer)
+        // Respuesta táctil Liquid Glass en todos los botones del asistente.
+        LiquidGlassButton.installPressFeedback(view)
 
         view.findViewById<Button>(R.id.setupLaterButton).setOnClickListener {
             dismissInternal(acknowledge = true)
@@ -115,15 +122,24 @@ class SetupAssistant private constructor(private val activity: Activity) {
                 markAcknowledged(activity)
                 clearActive(this@SetupAssistant)
             }
-            setOnDismissListener { clearActive(this@SetupAssistant) }
+            setOnDismissListener {
+                LiquidGlassEngine.release(dialogView)
+                dialogView = null
+                clearActive(this@SetupAssistant)
+            }
         }
-        dialog.window?.let { window ->
-            window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            window.setLayout(
-                WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
-            )
-        }
+        // Mismo lenguaje que el resto de diálogos: ventana transparente,
+        // oscurecimiento ambiental y entrada/salida animadas.
+        LiquidGlassDialog.decorate(
+            dialog,
+            LiquidGlassTheme.palette(activity),
+            gravity = Gravity.CENTER,
+            dimAmount = 0.45f,
+        )
+        dialog.window?.setLayout(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+        )
         render()
     }
 

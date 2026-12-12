@@ -3,10 +3,10 @@
 Grabador de pantalla desarrollado principalmente en **Kotlin** con Android SDK. Incluye una biblioteca C++ opcional vía Android NDK/JNI para evaluar la mezcla PCM; Kotlin continúa siendo la implementación predeterminada y alternativa.
 
 - `applicationId`: `com.smoothrec.app`
-- Última versión publicada: `versionCode 26` · `versionName 1.0.0-beta` (beta pública)
-- `minSdk 23` · `targetSdk 35` · `compileSdk 35` · JVM 17
+- Rama `1.1.1-gaming`: `versionCode 27` · `versionName 1.1.1-gaming` (sistema Liquid Glass integral)
+- `minSdk 23` · `targetSdk 35` · `compileSdk 36` · JVM 17
 - Android NDK `27.2.12479018` · CMake `3.22.1`; JNI opcional, desactivado por defecto.
-- Interfaz XML con superficies Liquid Glass, controles de grabación, navegación inferior flotante y ajustes en temas claro y oscuro.
+- Interfaz con sistema de diseño **Liquid Glass** centralizado (`com.smoothrec.app.ui.liquidglass`): motor único de superficies translúcidas, reflejos, iluminación, respuesta táctil y animaciones, con respaldo para API 23-30 y `RenderEffect` acotado en Android 12+.
 - Salida en MP4 dentro de `Movies/SmoothRec` mediante MediaStore.
 
 ## Repositorio y versiones

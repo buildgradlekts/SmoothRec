@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tags internos del motor Liquid Glass (com.smoothrec.app.ui.liquidglass). -->
+    <item name="lg_press_animator" type="id" />
+    <item name="lg_press_listener" type="id" />
+    <item name="lg_reflection" type="id" />
+    <item name="lg_tracked" type="id" />
+</resources>

@@ -68,6 +68,41 @@ Los 24 ficheros del motor de grabación, encoder, muxer, audio, JNI y C++ son
 
 (comando: `git ls-tree -r 04bdeca app/src/main/java/com/smoothrec/app/{capture,encoder,muxer,audio} app/src/main/cpp | sha256sum`)
 
+### 4.1 Verificación contra el APK v29 oficial (comparación de DEX)
+
+Clases `com.smoothrec.app` en los DEX: **v29 = 349 · APK restaurado = 347**
+(diferencia = las 2 clases `GamingFormat`, nunca versionadas).
+
+Paquete `ui/` **idéntico** en ambos APK:
+
+| Clase | v29 | Restaurado |
+|---|---|---|
+| `ui/GlassBackdrop`, `GlassBackdropView`, `GlassReflection`, `LocaleHelper`, `ThemeHelper` | ✅ | ✅ |
+| `ui/SheenDrawable` | ✅ | ✅ |
+| `ui/GamingFormat` | ✅ | ❌ (nunca versionado) |
+| **`ui/liquidglass/*`** | ❌ | ❌ |
+
+Referencias a `liquidglass` en el DEX: **0 en ambos**.
+
+Motor de grabación, comparación clase a clase:
+
+| Paquete | v29 | Restaurado | Diferencias |
+|---|---|---|---|
+| `audio/` | 30 | 30 | 0 (solo numeración de lambda sintética) |
+| `encoder/` | 24 | 23 | 1 (`ExternalSyntheticBackport0`, artefacto del compilador) |
+| `muxer/` | 6 | 5 | 1 (ídem) |
+| `capture/` | 52 | 43 | 9: 5 son el bloque `GamingPerformance*` (nunca versionado) y 4 son lambdas sintéticas |
+
+`capture/ProcessMetricsMonitor.kt` **sí existe** en la fuente base (verificado) y
+`ScreenCaptureService` conserva sus métodos (`onCreate`, `onStartCommand`,
+`startForeground`, `stopSelf`, `release`, `onConfigurationChanged`…). Las únicas
+diferencias de nombres son sufijos `$$ExternalSyntheticLambdaN`, que dependen del
+orden de compilación y **no** son código fuente.
+
+**Conclusión:** el motor de grabación de la base restaurada es el de la v29 sin el
+bloque `gaming.*` añadido. Ninguna clase de captura, encoder, muxer o audio se ha
+reescrito, degradado ni «modernizado».
+
 ## 5. Toolchain
 
 | Componente | Base restaurada | Nota |

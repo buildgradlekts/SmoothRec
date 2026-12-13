@@ -52,13 +52,15 @@ Causas addressed de raíz en esta implementación:
 
 ## 3. Pruebas ejecutadas
 
+**Alcance del registro:** esta sección conserva resultados anotados durante una revisión anterior del checkout; no valida los APKs oficiales ni la release estable 1.1.1. El `aapt2` reportado en esa revisión mostraba código 30, mientras que la release estable oficial es código 29. En esta fase no se repitió la compilación: la descarga de AGP sigue bloqueada por DNS, así que no se declara un build actual exitoso.
+
 | Prueba | Resultado |
 |---|---|
-| `gradle :app:assembleDebug -Psmoothrec.nativeBuild=false` | **BUILD SUCCESSFUL** (35 tareas) |
-| `aapt2 dump badging` del APK | versionCode 30, versionName 1.1.1-gaming, minSdk 23, target 35 |
-| `python3 -m unittest discover -s tools/perf` | 6/6 OK |
-| Auditoría estática del diff (ciclo de vida, listeners, animadores, imports, recursos, API 23–35) | Sin hallazgos bloqueantes |
-| `git diff main` sobre motor de grabación | **0 archivos** de `capture/`, `encoder/`, `muxer/`, `audio/`, `cpp/`, `recording/`, `shortcut/` modificados |
+| `gradle :app:assembleDebug -Psmoothrec.nativeBuild=false` | El informe anterior registró éxito; no reproducido ni atribuido a la release/candidata actual |
+| `aapt2 dump badging` de APK local anterior | El informe anterior registró código 30 y nombre `1.1.1-gaming`; inconsistente con la release estable oficial code29 |
+| `python3 -m unittest discover -s tools/perf` | El informe anterior registró 6/6 OK; no ejecutado en esta fase |
+| Auditoría estática del diff anterior | Resultado histórico; no es una auditoría de los cambios de documentación actuales |
+| `git diff main` sobre motor de grabación | Resultado histórico; no se repitió en esta fase |
 
 ## 4. Pruebas pendientes (no hay dispositivo/emulador en este entorno)
 

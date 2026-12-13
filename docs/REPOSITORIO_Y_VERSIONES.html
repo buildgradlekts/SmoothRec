@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#111522">
+  <link rel="icon" href="data:,">
+  <title>SmoothRec · Repositorio y versiones</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #eef1fa;
+      --ink: #171a29;
+      --muted: #565d73;
+      --glass: rgb(255 255 255 / 68%);
+      --glass-strong: rgb(255 255 255 / 82%);
+      --line: rgb(76 85 120 / 19%);
+      --accent: #624be8;
+      --accent-soft: rgb(98 75 232 / 12%);
+      --good: #087c62;
+      --warn: #9c6100;
+      --shadow: 0 16px 42px rgb(34 42 79 / 10%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #10131d;
+        --ink: #f0f2ff;
+        --muted: #b6bdd2;
+        --glass: rgb(29 34 51 / 72%);
+        --glass-strong: rgb(35 41 61 / 88%);
+        --line: rgb(222 228 255 / 17%);
+        --accent: #b7aaff;
+        --accent-soft: rgb(183 170 255 / 13%);
+        --good: #72dfbd;
+        --warn: #ffd17a;
+        --shadow: 0 16px 42px rgb(0 0 0 / 28%);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 92% 3%, rgb(111 91 239 / 18%), transparent 34rem),
+        radial-gradient(ellipse at 0% 40%, rgb(62 183 197 / 10%), transparent 30rem),
+        var(--page);
+      font: 16px/1.58 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    a { color: var(--accent); text-underline-offset: .18em; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+    .wrap { width: min(100% - 32px, 980px); margin-inline: auto; padding: 28px 0 56px; }
+    .hero, .panel, .release, .gallery {
+      border: 1px solid var(--line);
+      background: var(--glass);
+      box-shadow: var(--shadow);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(22px, 5vw, 42px);
+      border-radius: 28px;
+      background:
+        linear-gradient(145deg, rgb(255 255 255 / 24%), transparent 56%),
+        var(--glass-strong);
+    }
+    .hero::after {
+      position: absolute;
+      top: 0;
+      left: 9%;
+      width: 52%;
+      height: 1px;
+      content: "";
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: .48;
+    }
+    .eyebrow { color: var(--accent); font-size: .76rem; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 7px 0 8px; font-size: clamp(1.8rem, 6vw, 3rem); line-height: 1.12; letter-spacing: -.035em; }
+    h2 { margin: 0 0 12px; font-size: 1.2rem; line-height: 1.3; }
+    p { margin: 8px 0; }
+    .lead { max-width: 66ch; color: var(--muted); font-size: 1.04rem; }
+    .status-row, .nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .pill, .nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--ink);
+      font-size: .84rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    .pill.stable { color: var(--good); }
+    .pill.dev { color: var(--warn); }
+    .nav { margin: 20px 2px; }
+    .nav a { transition: transform 140ms ease, border-color 140ms ease; }
+    .nav a:hover { transform: translateY(-1px); border-color: var(--accent); }
+    main { display: grid; gap: 14px; }
+    .panel { padding: clamp(17px, 3vw, 24px); border-radius: 22px; }
+    .panel p, .subtle { color: var(--muted); }
+    .stable-box, .candidate-box, .warning {
+      padding: 15px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--glass-strong);
+    }
+    .stable-box { border-inline-start: 3px solid var(--good); }
+    .candidate-box { border-inline-start: 3px solid var(--warn); }
+    .warning { margin-top: 12px; border-inline-start: 3px solid var(--warn); }
+    .version { font-size: 1.12rem; font-weight: 760; }
+    .history { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+    .release {
+      display: grid;
+      grid-template-columns: minmax(112px, 148px) minmax(0, 1fr);
+      gap: 3px 14px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      box-shadow: none;
+    }
+    .release .date { color: var(--muted); font-size: .84rem; }
+    .release .detail { min-width: 0; }
+    .release .state { display: block; margin-top: 3px; color: var(--muted); font-size: .82rem; }
+    .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .fact { min-width: 0; padding: 13px; border: 1px solid var(--line); border-radius: 15px; background: var(--glass-strong); }
+    .fact strong { display: block; margin-bottom: 4px; }
+    code { padding: .12em .36em; border: 1px solid var(--line); border-radius: 6px; background: var(--accent-soft); overflow-wrap: anywhere; }
+    .hash { display: block; margin-top: 5px; font-size: .82rem; }
+    .gallery {
+      min-height: 98px;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      border-style: dashed;
+      border-radius: 18px;
+      box-shadow: none;
+      color: var(--muted);
+      text-align: center;
+    }
+    footer { padding: 18px 4px 0; color: var(--muted); font-size: .82rem; }
+
+    @media (max-width: 600px) {
+      .wrap { width: min(100% - 20px, 980px); padding-top: 10px; }
+      .hero { border-radius: 22px; }
+      .nav { flex-wrap: nowrap; overflow-x: auto; padding: 1px 1px 7px; scrollbar-width: thin; }
+      .nav a { flex: 0 0 auto; }
+      .release { grid-template-columns: 1fr; gap: 2px; padding: 12px; }
+      .release .date { font-size: .77rem; }
+      .facts { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="eyebrow">SmoothRec · Información oficial</div>
+      <h1>Repositorio y versiones</h1>
+      <p class="lead">Estado de releases, descargas y firma verificado en el repositorio oficial el 12 de diciembre de 2026. La versión candidata se mantiene separada de la última estable.</p>
+      <div class="status-row">
+        <span class="pill stable">Estable · 1.1.1 Gaming · código 29</span>
+        <span class="pill dev">En desarrollo · 1.1.2-CR7PR0MAX · código 30</span>
+      </div>
+    </header>
+
+    <nav class="nav" aria-label="Secciones">
+      <a href="#general">General</a><a href="#repositorio">Repositorio</a>
+      <a href="#estable">Estable</a><a href="#candidata">Candidata</a>
+      <a href="#historial">Historial</a><a href="#descargas">Descargas</a>
+      <a href="#seguridad">Seguridad</a><a href="#compatibilidad">Compatibilidad</a>
+      <a href="#documentacion">Documentación</a>
+    </nav>
+
+    <main>
+      <section class="panel" id="general">
+        <h2>1. Información general</h2>
+        <div class="facts">
+          <div class="fact"><strong>Aplicación</strong>SmoothRec — Grabador de Pantalla</div>
+          <div class="fact"><strong>Paquete</strong><code>com.smoothrec.app</code></div>
+          <div class="fact"><strong>Estable</strong>1.1.1 Gaming · 29</div>
+          <div class="fact"><strong>Próxima</strong>1.1.2-CR7PR0MAX · 30 · pendiente de validación</div>
+        </div>
+      </section>
+
+      <section class="panel" id="repositorio">
+        <h2>2. Repositorio oficial</h2>
+        <p><a href="https://github.com/buildgradlekts/SmoothRec">github.com/buildgradlekts/SmoothRec</a></p>
+        <p>Propietario oficial: <code>buildgradlekts</code>. Releases, código fuente y actualizador usan este repositorio.</p>
+      </section>
+
+      <section class="panel" id="estable">
+        <h2>3. Última versión estable conocida</h2>
+        <div class="stable-box">
+          <div class="version">SmoothRec 1.1.1 · Gaming Intelligence 2.0</div>
+          <p>Estado <strong>ESTABLE</strong> · <code>versionCode 29</code> · <code>versionName 1.1.1-gaming</code> · publicada el 5 de diciembre de 2026.</p>
+          <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v1.1.1-gaming">Abrir release oficial</a>
+        </div>
+      </section>
+
+      <section class="panel" id="candidata">
+        <h2>4. Próxima versión</h2>
+        <div class="candidate-box">
+          <div class="version">1.1.2-CR7PR0MAX · código 30</div>
+          <p>Estado <strong>EN DESARROLLO / PENDIENTE DE VALIDACIÓN</strong>. Planea completar Liquid Glass Premium. No existe release, tag ni APK oficial con este nombre.</p>
+          <p>No hay enlace de descarga, hash de APK o certificado atribuible a la candidata.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="historial">
+        <h2>5. Historial de versiones verificadas</h2>
+        <ul class="history">
+          <li class="release"><span class="date">En desarrollo</span><span class="detail"><strong>1.1.2-CR7PR0MAX · 30</strong> · Liquid Glass Premium<span class="state">Candidata no publicada</span></span></li>
+          <li class="release"><span class="date">2026-12-12</span><span class="detail"><strong>1.1.1 Gaming · variante Liquid Glass · 30</strong> · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/retirada-v30">retirada-v30</a><span class="state">Pre-release retirada por cierres al inicio en algunos dispositivos; no es la estable code29 ni la candidata 1.1.2</span></span></li>
+          <li class="release"><span class="date">2026-12-05</span><span class="detail"><strong>1.1.1 Gaming Intelligence 2.0 · 29</strong> · monitorización, HUD, historial y recomendaciones · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v1.1.1-gaming">release</a><span class="state">Estable de referencia</span></span></li>
+          <li class="release"><span class="date">2026-12-05</span><span class="detail"><strong>1.1.0 Gaming Intelligence 2.0 · 28</strong> · análisis de FPS/frame time y HUD · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v1.1.0-gaming">release</a><span class="state">Publicada; histórica</span></span></li>
+          <li class="release"><span class="date">2026-12-02</span><span class="detail"><strong>1.0.0 beta · 26</strong> · Liquid Glass, navegación, perfiles y OTA · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/1.0.0-beta">release</a><span class="state">Beta según nombre; GitHub no la marca prerelease</span></span></li>
+          <li class="release"><span class="date">2026-11-30</span><span class="detail"><strong>0.7.1 · 21 (<code>v21</code>)</strong> · editor anunciado y ajustes OTA · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v21">release</a><span class="state">Publicada; histórica. <code>v19</code> duplica código/contenido y comparte commit</span></span></li>
+          <li class="release"><span class="date">2026-11-30</span><span class="detail"><strong>0.7.0 · 18 (<code>v18</code>)</strong> · editor integrado · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v18">release</a><span class="state">Publicada; histórica</span></span></li>
+          <li class="release"><span class="date">2026-11-28</span><span class="detail"><strong>0.6.0 · 17 (<code>v17</code>)</strong> · diagnóstico de CPU/PSS · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v17">release</a><span class="state">Publicada; histórica</span></span></li>
+          <li class="release"><span class="date">2026-11-28</span><span class="detail"><strong>0.5.9 · 16 (<code>v16</code>)</strong> · Liquid Glass en OTA/Ajustes · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v16">release</a><span class="state">Publicada; histórica</span></span></li>
+          <li class="release"><span class="date">2026-11-28</span><span class="detail"><strong>0.5.8 · 15 (<code>v15</code>)</strong> · perfiles, alertas y biblioteca · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v15">release</a><span class="state">Publicada; histórica</span></span></li>
+          <li class="release"><span class="date">2026-11-28</span><span class="detail"><strong>0.5.7 · 14 (<code>v14</code>)</strong> · rediseño Liquid Glass · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v14">release</a><span class="state">Publicada; histórica</span></span></li>
+          <li class="release"><span class="date">2026-11-26</span><span class="detail"><strong>0.5.6 · 13 (<code>v13</code>)</strong> · robustez y rendimiento · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v13">release</a><span class="state">Publicada; histórica</span></span></li>
+          <li class="release"><span class="date">2026-11-26</span><span class="detail"><strong>0.5.5 · 12 (<code>v12</code>)</strong> · actualizador OTA reanudable · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v12">release</a><span class="state">Publicada; histórica</span></span></li>
+          <li class="release"><span class="date">2026-11-26</span><span class="detail"><strong>0.5.4 · 11 (<code>v11</code>)</strong> · robustez encoder/AAC/OTA · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v11">release</a><span class="state">Publicada; histórica</span></span></li>
+          <li class="release"><span class="date">2026-11-26</span><span class="detail"><strong>0.5.3 · 10 (<code>v10</code>)</strong> · MediaProjection y tamaño · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v10">release</a><span class="state">Publicada; histórica</span></span></li>
+          <li class="release"><span class="date">2026-11-26</span><span class="detail"><strong>0.5.2 · 9 (<code>v9</code>)</strong> · permisos y OTA inicial · <a href="https://github.com/buildgradlekts/SmoothRec/releases/tag/v9">release</a><span class="state">Publicada; histórica</span></span></li>
+        </ul>
+        <p class="subtle">No se inventan entradas para códigos sin release verificable. Las etiquetas <code>v1.1.0-gaming</code>, <code>v1.1.1-gaming</code> y <code>1.0.0-beta</code> comparten commit; las etiquetas <code>v18</code>, <code>v19</code> y <code>v21</code> también comparten un commit.</p>
+      </section>
+
+      <section class="panel" id="descargas">
+        <h2>6. Descargas oficiales</h2>
+        <p><a href="https://github.com/buildgradlekts/SmoothRec/releases/download/v1.1.1-gaming/SmoothRec-1.1.1-gaming-code29.apk">Descargar APK de producción 1.1.1-gaming (29)</a></p>
+        <p><a href="https://github.com/buildgradlekts/SmoothRec/releases">Ver todas las releases</a> · <a href="https://github.com/buildgradlekts/SmoothRec/releases/latest">Última estable publicada</a></p>
+        <p class="subtle">No se presenta el APK histórico <code>app-debug.apk</code> como descarga de producción. La candidata 1.1.2 no tiene descarga publicada.</p>
+        <p>Para instalar manualmente, utiliza únicamente el APK de la release oficial. Android puede solicitar permiso de instalación para esa fuente. Conserva tus grabaciones antes de reinstalar.</p>
+      </section>
+
+      <section class="panel" id="seguridad">
+        <h2>7. Seguridad y firma</h2>
+        <p>Huella SHA-256 del certificado comprobada en los APK oficiales 1.1.1 (29), 1.1.0 (28) y beta 1.0.0 (26):</p>
+        <code class="hash">17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9</code>
+        <p>Tipo del certificado: Android Debug. La firma JAR presente se verificó con <code>jarsigner</code>; los tres certificados descargados tienen la misma huella.</p>
+        <p>SHA-256 del APK de producción 1.1.1 (descarga comparada con el digest de GitHub):</p>
+        <code class="hash">a97d36dc84fa31d05ec9c8621c2edd1b70e59b0eddb3931ee166a55ec66b17af</code>
+        <div class="warning"><strong>Retirada code 30:</strong> la variante Liquid Glass retirada usa otra firma (<code>5e1c5eefeae6a6e2031dfb8979dcf7e629d3e1cd2738f5062a60c9a684380fe3</code>). Es incompatible con la firma estable. Además, por usar ya el código 30, el OTA actual no la puede actualizar a otra versión 30. La futura candidata aún no tiene APK/certificado para comparar.</div>
+        <p class="subtle">Android solo permite actualizar una instalación conservando datos si coinciden paquete y certificado, y el código publicado es superior. No se generó ni sustituyó ninguna clave.</p>
+      </section>
+
+      <section class="panel" id="compatibilidad">
+        <h2>8. Compatibilidad y OTA</h2>
+        <div class="facts">
+          <div class="fact"><strong>Android</strong>minSdk 23 · targetSdk 35 · compileSdk 35</div>
+          <div class="fact"><strong>Build</strong>Java 17 · Kotlin 2.0.21</div>
+          <div class="fact"><strong>Herramientas de este checkout</strong>Gradle 8.11.1 · AGP 8.11.0</div>
+          <div class="fact"><strong>Canal OTA</strong><code>api.github.com/repos/buildgradlekts/SmoothRec/releases/latest</code></div>
+        </div>
+        <p>El actualizador usa Releases de la URL oficial, no un manifiesto JSON local. Comprueba SHA-256, paquete, compatibilidad Android, certificado y que el <code>versionCode</code> descargado sea mayor que el instalado. El nombre mostrado procede del tag de la release.</p>
+        <p>Actualmente la API devuelve <code>v1.1.1-gaming</code> (código 29); no ofrece la candidata 1.1.2. Para publicarla más adelante, el tag debe coincidir con <code>1.1.2-CR7PR0MAX</code> y las notas deben declarar <code>versionCode: 30</code>.</p>
+      </section>
+
+      <section class="panel" id="documentacion">
+        <h2>9. Documentación</h2>
+        <ul>
+          <li><a href="INFORME_ACTUALIZACION_1.1.2.md">Informe de verificación y discrepancias</a></li>
+          <li><a href="OTA_RELEASE_30.md">Auditoría OTA para code 30</a></li>
+          <li><a href="INFORME_ESTABILIDAD_1.1.1.md">Estabilidad de la base 1.1.1</a></li>
+          <li><a href="INFORME_TECNICO_LIQUID_GLASS_1.1.1.md">Informe técnico Liquid Glass 1.1.1</a></li>
+        </ul>
+      </section>
+
+      <section class="panel" id="galeria">
+        <h2>Galería futura</h2>
+        <div class="gallery">Reservado para capturas reales de Inicio, Ajustes, grabación y HUD.<br>Ruta futura: <code>screenshots/releases/&lt;version&gt;/</code><br>No se han añadido imágenes.</div>
+      </section>
+    </main>
+    <footer>Última comprobación: 2026-12-12 · Repositorio oficial: buildgradlekts/SmoothRec. La vista no carga fuentes, imágenes, scripts ni dependencias externas.</footer>
+  </div>
+</body>
+</html>

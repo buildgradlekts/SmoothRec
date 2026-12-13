@@ -173,6 +173,12 @@ class SettingsActivity : Activity() {
         // por vista (con tag), sin tocar Switch/SeekBar y liberada en onDestroy.
         LiquidGlassButton.installPressFeedback(findViewById(android.R.id.content))
         styleCompoundControls()
+        val settingsScroll = findViewById<View>(R.id.settingsScroll)
+        settingsScroll.post {
+            if (!isFinishing && !isDestroyed && settingsScroll.isAttachedToWindow) {
+                LiquidGlassAnimations.slideUpIn(settingsScroll, distanceDp = 12f, duration = 220L)
+            }
+        }
     }
 
     override fun onResume() {

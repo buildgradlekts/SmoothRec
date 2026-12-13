@@ -1,123 +1,73 @@
-# OTA — publicar la actualización versión 30 ("no llega" resuelto)
+# Auditoría OTA — estado de la versión 30
 
-Fecha: 2026-12-11 · Rama: `1.1.1-gaming` · APK local: `versionCode='30' versionName='1.1.1-gaming'`
+**Revisión:** 2026-12-12
+**Repositorio:** https://github.com/buildgradlekts/SmoothRec
+**No se ha publicado ni activado OTA durante esta revisión.**
 
-## Diagnóstico de "no llega"
+## Situación verificada en GitHub
 
-El actualizador OTA **no lee el `versionCode` del build local**: consulta
-`https://api.github.com/repos/buildgradlekts/SmoothRec/releases/latest` y compara
-el código publicado ahí con el instalado en el teléfono.
+| Dato | Estado comprobado |
+|---|---|
+| Endpoint OTA | `https://api.github.com/repos/buildgradlekts/SmoothRec/releases/latest` |
+| Última release no-prerelease | [`v1.1.1-gaming`](https://github.com/buildgradlekts/SmoothRec/releases/tag/v1.1.1-gaming) |
+| Versión/código publicado | `1.1.1-gaming` / 29 |
+| Asset APK de producción | [`SmoothRec-1.1.1-gaming-code29.apk`](https://github.com/buildgradlekts/SmoothRec/releases/download/v1.1.1-gaming/SmoothRec-1.1.1-gaming-code29.apk) |
+| SHA-256 asset y descarga | `a97d36dc84fa31d05ec9c8621c2edd1b70e59b0eddb3931ee166a55ec66b17af` |
+| Candidata 1.1.2/code30 | No existe release, tag de ese nombre ni APK oficial |
 
-Estado actual del servidor (verificado el 2026-12-11 contra la API de GitHub):
+El endpoint es dinámico de GitHub Releases. No se encontró un manifiesto JSON local ni una URL hardcoded de APK de versión candidata.
 
-| Release | Tag | Código anunciado | Asset |
-|---|---|---|---|
-| latest | `v1.1.1-gaming` | **29** (`versionCode 29` en las notas) | `SmoothRec-1.1.1-gaming-code29.apk` |
-| anterior | `v1.1.0-gaming` | 28 | `...-code28.apk` |
-| beta | `1.0.0-beta` | 26 | `app-debug.apk` |
+## Comportamiento del actualizador (código actual)
 
-**No existe ninguna release que anuncie el código 30.** Por eso:
+`UpdateManager` consulta el endpoint anterior:
 
-- Si el teléfono tiene instalado el código **29** (la release `v1.1.1-gaming`): `29 > 29` es falso → "Ya tienes la versión más reciente" → no llega nada.
-- Si el teléfono tiene el build local **30** (sideload): `29 > 30` es falso → tampoco llega nada.
+- Excluye borradores y releases prerelease.
+- El nombre presentado proviene de `tag_name`.
+- Obtiene un código explícito de release/tag/asset; compara con el instalado y solo ofrece versiones superiores.
+- Requiere URL HTTPS, hash SHA-256 publicado, package compatible, `minSdk` soportado y certificado coincidente con la aplicación instalada antes de instalar.
+- Descarga/instalación requieren aceptación del usuario; Android abre su instalador.
 
-Cambiar `versionCode = 30` en `app/build.gradle.kts` solo afecta al APK que se compila
-localmente; **no cambia lo que el OTA ofrece**. La fuente de verdad del OTA es la release de GitHub.
+Por tanto, el estado actual no ofrece 1.1.2. Tener `versionCode 30` en el checkout local no publica ni hace disponible esa versión.
 
-## Publicar la release 30 (pasos exactos)
+## Preparación para futura publicación (no ejecutada)
 
-1. Compilar el APK (ya hecho, verificado):
+Cuando el APK candidato haya superado validación:
 
-   ```bash
-   gradle :app:assembleDebug -Psmoothrec.nativeBuild=false
-   # app/build/outputs/apk/debug/app-debug.apk
-   # package: name='com.smoothrec.app' versionCode='30' versionName='1.1.1-gaming'
-   # minSdk 23, targetSdk 35
-   ```
+1. Usar tag `1.1.2-CR7PR0MAX`, para que la app presente el `versionName` esperado.
+2. Escribir `versionCode: 30` en las notas de la release.
+3. Adjuntar un APK real del package `com.smoothrec.app`, compilado y firmado con la identidad oficial original. No usar una clave nueva ni el asset histórico `app-debug.apk` como APK de producción.
+4. Confirmar que GitHub publica un digest SHA-256 real del asset.
+5. Publicar solo como release normal (no draft/prerelease) tras resolver el conflicto del código30 descrito a continuación.
 
-2. Renombrar el asset y crear la release (ejemplo con `gh`):
+No usar `v30` como tag de esa futura release: el actualizador muestra el tag como nombre de versión, y la aplicación debería presentar `1.1.2-CR7PR0MAX`.
 
-   ```bash
-   APK=app/build/outputs/apk/debug/app-debug.apk
-   cp "$APK" SmoothRec-1.1.1-gaming-code30.apk
-   SHA=$(sha256sum SmoothRec-1.1.1-gaming-code30.apk | cut -d' ' -f1)
-   # SHA real del build actual:
-   # a90ef6f6f46f7ebbdd9917bc852ba4ab32b718dfb3f265b9a99d1096a7f42849
-   # tamaño: 1786788 bytes
+## Conflicto de seguridad/compatibilidad: code30 ya retirado
 
-   gh release create v30 \
-     --repo buildgradlekts/SmoothRec \
-     --title "SmoothRec 1.1.1 · Gaming (OTA code 30)" \
-     --notes "SmoothRec 1.1.1 Gaming — OTA
+GitHub conserva `retirada-v30` como prerelease retirada. Su APK package `com.smoothrec.app` usa `versionCode 30`, pero su certificado SHA-256 (`5e1c5eefeae6a6e2031dfb8979dcf7e629d3e1cd2738f5062a60c9a684380fe3`) difiere de la firma estable (`17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9`). El APK retirado tiene hash verificado `0cf26ad5d9b808d85d9c8425ec1ab088baaf2340dbb18069c7fa7d520403cba0`.
 
-   versionCode: 30
+La app estable code29 puede recibir una release code30 firmada con la clave correcta. Una instalación de la variante retirada code30 no puede recibir otra code30 mediante el flujo actual: `downloadedCode` debe ser estrictamente mayor que el instalado y Android también rechazaría una firma distinta. La documentación no debe prometer OTA de actualización a esos usuarios. Este conflicto necesita resolución de versión/recuperación antes de la publicación; aquí no se cambió código ni clave.
 
-   - Sistema Liquid Glass integral (motor centralizado com.smoothrec.app.ui.liquidglass).
-   - Corrección del OTA: la clave de 'omitir' ahora incluye el versionCode y la
-     comprobación periódica (cada 6 h) vuelve a notificar aunque se haya omitido
-     una versión anterior del mismo tag.
+`retirada-v30-diag` también está marcada retirada y es un gemelo de diagnóstico, no la aplicación de producción. `test-restore-base` es prerelease y tiene package de prueba distinto. Ninguna de esas publicaciones se muestra como descarga vigente.
 
-   SHA-256: $SHA" \
-     SmoothRec-1.1.1-gaming-code30.apk
-   ```
+## Certificados y hashes verificados
 
-   Requisitos que el actualizador impone sobre la release:
+Se descargaron los assets oficiales code29, code28, beta code26 y retirada code30. Los hashes calculados coincidieron con los `digest` de GitHub. Los tres APKs 29/28/26 comparten huella SHA-256 de certificado `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9` (Android Debug); la retirada code30 tiene la huella distinta indicada arriba. El APK de 1.1.2 no existe, así que no se le asigna hash ni certificado.
 
-   - **No draft ni prerelease**: `/releases/latest` los excluye.
-   - Tag `v30` (coincide con `^v(\d+)$` → código explícito 30) **o** línea
-     `versionCode: 30` en las notas (ambos funcionan; con tag `v30` sobran las notas).
-   - Un asset cuyo nombre termine en `.apk` con URL HTTPS (`browser_download_url`).
-   - Hash: GitHub publica automáticamente `digest: sha256:...` en el asset; además
-     la línea `SHA-256: <hex>` de las notas y/o un asset hermano `.apk.sha256` sirven
-     de respaldo. Sin hash, la app **rechaza** la descarga (`update_verify_hash_missing`).
+## Datos de historial y trazabilidad
 
-3. Firma: el APK está firmado con la **clave debug**, igual que las releases
-   anteriores (v9…v1.1.1-gaming). `verifyDownloadedApk` exige que la firma del APK
-   descargado coincida con la instalada. Si el teléfono tiene una instalación con
-   otra firma, hay que desinstalarla primero (los vídeos en `Movies/SmoothRec` se conservan).
+- `releases/latest`: v1.1.1-gaming, code29; comprobado contra GitHub el 2026-12-12.
+- Release histórica v1.1.0-gaming: code28, no-prerelease.
+- Release histórica 1.0.0-beta: code26; el nombre indica beta pero GitHub marca `prerelease=false`.
+- Tags `v1.1.1-gaming`, `v1.1.0-gaming` y `1.0.0-beta` comparten commit `04bdeca`; las releases adjuntan APKs con códigos/hashes diferentes.
+- Tags `v18`, `v19` y `v21` comparten commit `4477ce8`; las releases `v19` y `v21` ambas anuncian code21.
+- La revisión de releases y tags devolvió una sola página en ambos casos (página 2 vacía).
 
-## Qué pasa en el teléfono tras publicar (flujo verificado en código)
+Más detalles, historial cronológico y enlaces: [README — Repositorio y versiones](../README.md#repositorio-y-versiones) y [informe de discrepancias](INFORME_ACTUALIZACION_1.1.2.md).
 
-1. Al abrir la app, `MainActivity.onCreate → UpdateManager.checkForPrompt` (sin límite
-   de 6 h) compara `30 > instalado`:
-   - instalado 29 (o menos) → `CheckResult.Available` → diálogo `UpdatePromptDialog`.
-   - instalado 30 → `UpToDate` → no avisa (correcto).
-2. `MainActivity.onResume → UpdateManager.checkIfNeeded` (ahora sí cableado; antes era
-   código muerto) comprueba cada 6 h y publica la **notificación** de actualización.
-3. En Ajustes → "Buscar actualización" (`checkDetailed`) muestra el estado y el botón
-   Instalar, que abre `UpdatePromptDialog`.
-4. Descarga reanudable (`UpdateDownloader`) y antes de abrir el instalador
-   `verifyDownloadedApk` exige: SHA-256 correcta, tamaño ≥ 100 KB, mismo package,
-   `downloadedCode > installedCode`, `downloadedCode == 30` (el anunciado), minSdk
-   compatible y **misma firma**.
+## Alcance y validación
 
-## Cambios app-side incluidos en esta rama (fix de "no llega")
-
-- `UpdateManager.skipVersion` ahora guarda la clave `tag#versionCode` cuando el
-  servidor publica código explícito: si se republica el mismo tag con código mayor,
-  el aviso vuelve a mostrarse (antes, omitir `v1.1.1-gaming` bloqueaba ese tag para siempre).
-- `UpdateManager.checkIfNeeded` (comprobación cada 6 h + notificación) estaba definida
-  pero **nunca se llamaba**; ahora se invoca desde `MainActivity.onResume` y la
-  notificación respeta la versión omitida.
-- `UpdatePromptDialog` pasa el `versionCode` al omitir.
-
-Ningún archivo del motor de grabación (`capture/`, `encoder/`, `muxer/`, `audio/`, `cpp/`) fue tocado.
-
-## Verificación ejecutada en este entorno
-
-- `gradle :app:assembleDebug -Psmoothrec.nativeBuild=false` → BUILD SUCCESSFUL (exit 0).
-- `aapt2 dump badging app-debug.apk` → `versionCode='30' versionName='1.1.1-gaming'`, minSdk 23, targetSdk 35.
-- SHA-256 del APK: `a90ef6f6f46f7ebbdd9917bc852ba4ab32b718dfb3f265b9a99d1096a7f42849` (1.786.788 bytes).
-- Tests del repo (`tools/perf/test_analyze_smoothrec.py`): 6/6 OK.
-- API de GitHub consultada en vivo: `releases/latest` = `v1.1.1-gaming` código 29 (confirmado que falta la release 30).
-
-## Pendiente (requiere el repo/credenciales de GitHub y un dispositivo)
-
-- Publicar la release `v30` con el APK anterior (paso 2 de arriba).
-- En un teléfono con código 29 instalado: abrir la app → debe aparecer el diálogo de
-  actualización a v30; si no, Ajustes → Buscar actualización → Instalar.
-- Probar "No volver a preguntar" en v29-tag y republicar el mismo tag con código 30:
-  el aviso debe reaparecer (gracias a la clave `tag#code`).
-- Causa ambiental a tener en cuenta: la API de GitHub limita a 60 peticiones/hora por IP
-  sin autenticar; si se excede responde 403 y la app muestra error de conexión
-  (no "sin actualizaciones"). Con el build publicado esto no aplica en uso normal.
+- No se modificaron URL OTA, instalación, firma, permisos ni subsistemas de grabación.
+- No se creó release, no se hizo push y no se generó APK.
+- Enlaces a release/asset de producción comprobados y APK code29 descargado para hash/certificado.
+- No se probó actualización en un dispositivo: `adb` no está disponible.
+- No se ejecutó compilación nueva; el bloqueo conocido es DNS al resolver `dl.google.com` para obtener AGP.

@@ -3,26 +3,104 @@
 Grabador de pantalla desarrollado principalmente en **Kotlin** con Android SDK. Incluye una biblioteca C++ opcional vía Android NDK/JNI para evaluar la mezcla PCM; Kotlin continúa siendo la implementación predeterminada y alternativa.
 
 - `applicationId`: `com.smoothrec.app`
-- Rama `1.1.1-gaming`: `versionCode 30` · `versionName 1.1.1-gaming` (sistema Liquid Glass integral, OTA en código 30)
-- `minSdk 23` · `targetSdk 35` · `compileSdk 36` · JVM 17
+- Candidato `1.1.2-CR7PR0MAX`: `versionCode 30` · `versionName 1.1.2-CR7PR0MAX` (sistema Liquid Glass integral; no publicado)
+- `minSdk 23` · `targetSdk 35` · `compileSdk 35` · JVM 17
 - Android NDK `27.2.12479018` · CMake `3.22.1`; JNI opcional, desactivado por defecto.
 - Interfaz con sistema de diseño **Liquid Glass** centralizado (`com.smoothrec.app.ui.liquidglass`): motor único de superficies translúcidas, reflejos, iluminación, respuesta táctil y animaciones, con respaldo para API 23-30 y `RenderEffect` acotado en Android 12+.
 - Salida en MP4 dentro de `Movies/SmoothRec` mediante MediaStore.
 
 ## Repositorio y versiones
 
-| Repositorio | Uso | Última release |
-|---|---|---|
-| [`buildgradlekts/SmoothRec`](https://github.com/buildgradlekts/SmoothRec) | Repositorio oficial y única fuente del actualizador | **1.0.0-beta · código 26** |
+Información contrastada con las releases, etiquetas y commits de GitHub el **12 de diciembre de 2026**. La única fuente de descargas y del actualizador es el repositorio oficial.
 
-### Descarga actual
+### 1. Información general
 
-- APK directo (1.0.0-beta): https://github.com/buildgradlekts/SmoothRec/releases/download/1.0.0-beta/app-debug.apk
-- Página de la release: https://github.com/buildgradlekts/SmoothRec/releases/tag/1.0.0-beta
-- SHA-256: `455ba5bbc1e0c79d9a67bc66de79f19b45d546e0bd021176ba9d3499a9db8288`
-- Firma: certificado `Android Debug`, con la huella SHA-256 `17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9`, la misma que las versiones anteriores, por lo que Android permite actualizar sin desinstalar.
+- **Aplicación:** SmoothRec — Grabador de Pantalla.
+- **Paquete de producción:** `com.smoothrec.app`.
+- **Versión estable de referencia:** `1.1.1-gaming` · `versionCode 29`.
+- **Próxima versión:** `1.1.2-CR7PR0MAX` · `versionCode 30` · en desarrollo, no publicada.
 
-Para instalar un APK descargado fuera de Play Store, Android puede pedir autorizar **“Instalar aplicaciones desconocidas”**. No desinstales la versión anterior si quieres conservar los vídeos y las preferencias.
+### 2. Repositorio oficial
+
+[github.com/buildgradlekts/SmoothRec](https://github.com/buildgradlekts/SmoothRec)
+Propietario: `buildgradlekts`. No se usan repositorios alternativos para releases ni para OTA.
+
+### 3. Versión estable actual
+
+La release más reciente que GitHub marca como estable y que ofrece `/releases/latest` es **SmoothRec 1.1.1 · Gaming Intelligence 2.0**, publicada el 5 de diciembre de 2026.
+
+- `versionCode 29` · `versionName 1.1.1-gaming` · paquete `com.smoothrec.app`.
+- [Página oficial de la release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v1.1.1-gaming).
+- APK de producción: [SmoothRec-1.1.1-gaming-code29.apk](https://github.com/buildgradlekts/SmoothRec/releases/download/v1.1.1-gaming/SmoothRec-1.1.1-gaming-code29.apk).
+- SHA-256 del APK, comprobado descargando el asset: `a97d36dc84fa31d05ec9c8621c2edd1b70e59b0eddb3931ee166a55ec66b17af`.
+
+### 4. Próxima versión en desarrollo
+
+**SmoothRec 1.1.2-CR7PR0MAX · código 30** está en desarrollo y contempla Liquid Glass Premium. No aparece como release ni como tag con ese nombre en GitHub. Por tanto, **no hay enlace oficial de descarga, hash de APK ni certificado que se puedan atribuir a esta versión**. No instalar una compilación local como si fuera publicación oficial.
+
+### 5. Historial de versiones publicadas
+
+Orden cronológico inverso. Los cambios se resumen de las notas de cada release; «publicada» no implica una validación independiente de estabilidad.
+
+| Fecha UTC | Versión / etiqueta | Código | Nombre y cambios principales | Estado en GitHub | Release |
+|---|---|---:|---|---|---|
+| En desarrollo | 1.1.2-CR7PR0MAX | 30 | Liquid Glass Premium; candidata futura | **No publicada** | — |
+| 2026-12-12 | 1.1.1 Gaming (variante Liquid Glass; `retirada-v30`) | 30 | Variante retirada por cierres al inicio en algunos dispositivos; no es la estable ni la candidata 1.1.2 | **Retirada; no recomendada** | [Release retirada](https://github.com/buildgradlekts/SmoothRec/releases/tag/retirada-v30) |
+| 2026-12-05 | 1.1.1 Gaming Intelligence 2.0 (`v1.1.1-gaming`) | 29 | Monitorización de captura/salida, HUD, historial y recomendaciones | **Estable de referencia** | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v1.1.1-gaming) |
+| 2026-12-05 | 1.1.0 Gaming Intelligence 2.0 (`v1.1.0-gaming`) | 28 | Monitorización de FPS/frame time, alertas y HUD expandible | Publicada; histórica | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v1.1.0-gaming) |
+| 2026-12-02 | 1.0.0 beta (`1.0.0-beta`) | 26 | Interfaz Liquid Glass, navegación, perfiles y OTA verificable | Beta por nombre; GitHub no la marca prerelease | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/1.0.0-beta) |
+| 2026-11-30 | 0.7.1 (`v21`) | 21 | Editor anunciado como próximamente; ajustes al comprobador OTA | Publicada; histórica | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v21) |
+| 2026-11-30 | 0.7.0 (`v18`) | 18 | Editor de vídeo integrado | Publicada; histórica | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v18) |
+| 2026-11-28 | 0.6.0 (`v17`) | 17 | Diagnóstico de CPU/PSS y análisis offline de rendimiento | Publicada; histórica | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v17) |
+| 2026-11-28 | 0.5.9 (`v16`) | 16 | Liquid Glass en diálogos OTA y controles de Ajustes | Publicada; histórica | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v16) |
+| 2026-11-28 | 0.5.8 (`v15`) | 15 | Perfiles rápidos, avisos de seguridad y biblioteca | Publicada; histórica | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v15) |
+| 2026-11-28 | 0.5.7 (`v14`) | 14 | Rediseño Liquid Glass de superficies y navegación | Publicada; histórica | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v14) |
+| 2026-11-26 | 0.5.6 (`v13`) | 13 | Robustez del pipeline, miniaturas y diagnósticos | Publicada; histórica | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v13) |
+| 2026-11-26 | 0.5.5 (`v12`) | 12 | Flujo OTA reanudable y verificaciones antes de instalar | Publicada; histórica | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v12) |
+| 2026-11-26 | 0.5.4 (`v11`) | 11 | Robustez de encoder, AAC y actualización | Publicada; histórica | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v11) |
+| 2026-11-26 | 0.5.3 (`v10`) | 10 | Reutilización de MediaProjection y ajuste de tamaño | Publicada; histórica | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v10) |
+| 2026-11-26 | 0.5.2 (`v9`) | 9 | Permisos, preferencias de configuración y OTA inicial | Publicada; histórica | [Release](https://github.com/buildgradlekts/SmoothRec/releases/tag/v9) |
+
+No se añaden filas para códigos sin release verificable. La etiqueta [`v19`](https://github.com/buildgradlekts/SmoothRec/releases/tag/v19) también tiene una release con el mismo `versionCode 21` y contenido que `v21`; no constituye una versión 0.7.1 distinta. `v19` y `v21` apuntan al mismo commit.
+
+### 6. Descargas oficiales e instalación
+
+- **Descarga vigente:** únicamente el APK de producción `1.1.1-gaming` enlazado en C.
+- **Releases oficiales:** [Historial de releases](https://github.com/buildgradlekts/SmoothRec/releases) · [última release estable](https://github.com/buildgradlekts/SmoothRec/releases/latest).
+- No se ofrece un APK de `1.1.2-CR7PR0MAX` hasta que exista una release oficial no marcada como borrador o prerelease.
+- Instala solo APKs desde el repositorio oficial. Android puede solicitar permiso de instalación para esa fuente. Para actualizar sin desinstalar, el paquete, la firma y el `versionCode` deben ser compatibles; conserva una copia de los vídeos antes de cualquier reinstalación.
+
+### 7. Seguridad y firma
+
+Los APKs de `1.1.1-gaming` (29), `1.1.0-gaming` (28) y `1.0.0-beta` (26) se descargaron del repositorio oficial. Sus SHA-256 coincidieron con los `digest` de GitHub y sus certificados `META-INF/CERT.RSA` presentaron la misma huella:
+
+`17927bed24613406386d0c19f735e692d241668408c0fd6851b56dc8760553e9`
+
+El certificado se identifica como **Android Debug**. La firma JAR presente se verificó con `jarsigner`; la coincidencia del certificado entre esos tres APKs permite compatibilidad de firma entre ellos, aunque no sustituye una prueba de instalación en dispositivo.
+
+La variante **retirada** de `versionCode 30` tiene otro certificado (`5e1c5eefeae6a6e2031dfb8979dcf7e629d3e1cd2738f5062a60c9a684380fe3`) y un APK cuyo SHA-256 comprobado es `0cf26ad5d9b808d85d9c8425ec1ab088baaf2340dbb18069c7fa7d520403cba0`. No es una descarga recomendada ni compatible con la firma estable. No se ha comprobado el certificado de la futura `1.1.2`: todavía no hay APK oficial.
+
+### 8. Compatibilidad
+
+- Android: **minSdk 23**, `targetSdk 35`, `compileSdk 35`.
+- Java **17**, Kotlin **2.0.21**, Gradle wrapper **8.11.1**, Android Gradle Plugin **8.11.0** (versiones declaradas en este checkout).
+- La toolchain real del checkout (Gradle 8.11.1 / AGP 8.11.0) difiere de la base solicitada originalmente (Gradle 8.9 / AGP 8.7.3); no se cambió durante esta fase.
+- OTA: `https://api.github.com/repos/buildgradlekts/SmoothRec/releases/latest`; compara el código real publicado con el instalado y solo instala tras verificar hash, paquete, compatibilidad y firma.
+- El nombre mostrado por el actualizador se obtiene del tag de la release. Para la futura publicación, el tag debe ser `1.1.2-CR7PR0MAX` y las notas deben declarar `versionCode: 30`; no se debe crear una release hasta tener un APK y firma válidos.
+
+**Discrepancias relevantes:** el repositorio contiene releases prerelease retiradas de variantes code 30 (`retirada-v30` y `retirada-v30-diag`). Además, `v1.1.0-gaming`, `v1.1.1-gaming` y `1.0.0-beta` apuntan al mismo commit `04bdeca`; `v18`, `v19` y `v21` apuntan al mismo commit `4477ce8`. Los assets publicados tienen códigos distintos, por lo que los tags no bastan para identificar el binario. El commit actual de desarrollo es `a9f7c8f`. Consulta [el informe de discrepancias](docs/INFORME_ACTUALIZACION_1.1.2.md) antes de publicar.
+
+### 9. Documentación
+
+- [Informe de versiones, integridad, firma y discrepancias](docs/INFORME_ACTUALIZACION_1.1.2.md).
+- [Auditoría del flujo OTA y preparación de la versión 30](docs/OTA_RELEASE_30.md).
+- [Informe de estabilidad de la base 1.1.1](docs/INFORME_ESTABILIDAD_1.1.1.md).
+- [Informe técnico Liquid Glass 1.1.1](docs/INFORME_TECNICO_LIQUID_GLASS_1.1.1.md).
+- [Fuente HTML/CSS adaptable de repositorio/versiones](docs/REPOSITORIO_Y_VERSIONES.html) (no publicada en GitHub Pages).
+
+### Galería futura
+
+Espacio previsto para capturas de la interfaz y novedades: `screenshots/releases/<version>/`. No se han añadido ni descargado imágenes en esta actualización.
 
 > El build de pruebas usa la ruta Kotlin; JNI permanece desactivado mientras se esperan mediciones en dispositivo.
 
@@ -34,7 +112,7 @@ Para instalar un APK descargado fuera de Play Store, Android puede pedir autoriz
 - Variantes de cristal para los temas claro y oscuro, sin dependencias externas. En Android 12+ el fondo se difumina con `RenderEffect` (desenfoque real); en versiones anteriores se usan degradados suaves equivalentes. El fondo es estático y los reflejos se omiten durante la grabación para no afectar a los FPS.
 - Perfiles rápidos Ligero, Equilibrado y Calidad; la estimación de tamaño por hora es orientativa y se mantiene disponible el ajuste detallado.
 - Biblioteca con búsqueda, orden por fecha/tamaño/duración y selección múltiple para compartir o borrar.
-- El editor de vídeo está en desarrollo y no está disponible en esta beta.
+- El editor de vídeo no está disponible en la versión publicada actual.
 - Avisos opcionales por poco espacio (menos de 1 GB) o temperatura grave; el usuario puede activar la detención segura al quedar menos de 250 MB libres. No se cambian FPS ni calidad automáticamente.
 - Mosaico opcional de Ajustes rápidos (Android 7+): abre SmoothRec; el permiso de captura del sistema sigue siendo obligatorio.
 - Botones de Ajustes con respuesta táctil y selección animada.
@@ -50,7 +128,7 @@ SmoothRec consulta únicamente la API oficial de GitHub Releases de `buildgradle
 - Solo abre el instalador oficial de Android mediante `ACTION_VIEW` y `FileProvider`; nunca instala en silencio.
 - La fila «Actualización lista para instalar» de Inicio comprueba el APK cacheado fuera del hilo principal y ofrece la instalación tras revalidarlo.
 
-La beta se centra en la grabación, biblioteca, ajustes y actualización OTA. El editor de vídeo no está disponible en esta versión.
+La versión publicada se centra en grabación, biblioteca, ajustes y actualización OTA. El editor de vídeo no está disponible.
 
 ## Asistente de permisos (una sola vez)
 
@@ -147,7 +225,7 @@ Para evaluar el mezclador JNI, generar una sesión Kotlin con la compilación no
 
 ## Compilación
 
-Con el wrapper incluido (Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.21):
+Con el wrapper incluido (Gradle 8.11.1, AGP 8.11.0, Kotlin 2.0.21):
 
 ```sh
 ./gradlew assembleDebug --offline --no-daemon
@@ -176,7 +254,7 @@ Ese paquete no incluye `.so` nativa y la mezcla Kotlin permanece activa. En host
 
 La compilación normal (`smoothrec.nativeMixer=false`, valor predeterminado) utiliza el mezclador Kotlin. Antes de activar JNI en una distribución hay que comparar ambas rutas en el mismo dispositivo con buffers PCM representativos y revisar CPU, duración del ciclo de mezcla, estabilidad y sincronización. El tiempo de mezcla aislado no demuestra por sí solo una mejora de FPS o autonomía.
 
-APK generado: `app/build/outputs/apk/debug/app-debug.apk`. La beta `1.0.0-beta` (`versionCode 26`) usa la ruta Kotlin y el certificado Android Debug existente.
+Histórico: la release `1.0.0-beta` (código 26) publicó un asset llamado `app-debug.apk` y empleaba la ruta Kotlin. Ese nombre corresponde a una beta histórica y **no es una descarga oficial de producción vigente**.
 
 ## Estado de verificación
 

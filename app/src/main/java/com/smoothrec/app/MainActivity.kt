@@ -56,6 +56,7 @@ import com.smoothrec.app.ui.GlassBackdrop
 import com.smoothrec.app.ui.GlassReflection
 import com.smoothrec.app.ui.LocaleHelper
 import com.smoothrec.app.ui.ThemeHelper
+import com.smoothrec.app.ui.liquidglass.LiquidGlassButton
 import com.smoothrec.app.ui.liquidglass.LiquidGlassEngine
 import com.smoothrec.app.ui.liquidglass.LiquidGlassNavigation
 import com.smoothrec.app.updater.UpdateManager
@@ -186,6 +187,7 @@ class MainActivity : Activity(), SetupHost {
         appliedNightMask = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
 
         bindViews()
+        LiquidGlassButton.installPressFeedback(findViewById(android.R.id.content))
         savedInstanceState?.getString(KEY_UI_STATE)?.let { saved ->
             runCatching { UiState.valueOf(saved) }.getOrNull()
         }?.let { uiState = it }

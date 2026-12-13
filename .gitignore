@@ -4,6 +4,12 @@ build/
 app/.cxx/
 __pycache__/
 local.properties
+smoothrec-signing.properties
+keystore/
+*.jks
+*.keystore
+*.p12
+*.pfx
 *.iml
 .idea/
 SmoothRec-debug.apk

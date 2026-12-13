@@ -1,6 +1,6 @@
 # Informe técnico — SmoothRec 1.1.1 Gaming: sistema Liquid Glass integral
 
-Rama: `1.1.1-gaming` · `versionCode 30` · `versionName 1.1.1-gaming` · paquete `com.smoothrec.app`
+Registro de un checkout de desarrollo anterior, no de la release estable: nombre local `1.1.1-gaming`, `versionCode 30`, paquete `com.smoothrec.app`. La release estable oficial 1.1.1 usa código 29; no deben confundirse.
 
 ## 1. Objetivo cumplido
 
@@ -72,6 +72,8 @@ Las clases legadas `ui/GlassBackdrop`, `ui/GlassBackdropView` y `ui/GlassReflect
 
 ## 6. Resultado de compilación
 
+El bloque siguiente se conserva como un **resultado histórico documentado para aquel checkout local**; no demuestra que la release oficial 1.1.1 tuviera código 30 ni valida el candidato actual. No se repitió la compilación en esta fase. La descarga de AGP está bloqueada actualmente por DNS, por lo que aquí no se declara una compilación exitosa.
+
 ```
 gradle :app:assembleDebug -Psmoothrec.nativeBuild=false
 BUILD SUCCESSFUL in 8m 9s — 35 tasks
@@ -80,4 +82,4 @@ aapt2 dump badging: package='com.smoothrec.app' versionCode='30' versionName='1.
 minSdk 23 · targetSdk 35 · compileSdk 35
 ```
 
-Pruebas del repo: `python3 -m unittest discover -s tools/perf` → 6/6 OK.
+El informe anterior también registró `python3 -m unittest discover -s tools/perf` → 6/6 OK. No se volvió a ejecutar en la fase de información y versiones.
